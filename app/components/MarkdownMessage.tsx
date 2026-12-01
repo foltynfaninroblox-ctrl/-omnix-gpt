@@ -104,11 +104,20 @@ export default function MarkdownMessage({ content }: { content: string }) {
         return null;
       }).find(Boolean);
       const filename = filenameMatch?.[1] || contextualName;
-      if (filename) {
-        blocks.push(<CodeArtifact key={blocks.length} code={code} language={language} filename={filename} />);
-      } else {
-        blocks.push(<CodeBlock key={blocks.length} code={code} language={language} />);
-      }
+      // Every fenced code block becomes its own downloadable file card.
+      const defaultNames: Record<string, string> = {
+        lua: "SprintDoubleJump.lua", luau: "Script.luau",
+        html: "index.html", css: "style.css",
+        javascript: "script.js", js: "script.js",
+        typescript: "script.ts", ts: "script.ts",
+        tsx: "page.tsx", jsx: "App.jsx",
+        python: "main.py", py: "main.py",
+        json: "data.json", bash: "script.sh", shell: "script.sh",
+        sql: "query.sql", markdown: "README.md", yaml: "config.yml"
+      };
+      const inferred = defaultNames[language.toLowerCase()] || ("code." + (language.toLowerCase() || "txt"));
+      const finalFilename = filename || inferred;
+      blocks.push(<CodeArtifact key={blocks.length} code={code} language={language} filename={finalFilename} />);
       continue;
     }
 

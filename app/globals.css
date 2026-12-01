@@ -397,3 +397,83 @@ body { overflow-x:hidden; }
   .mobile-plugin-drawer .plugin-card{white-space:normal}
   .mobile-plugin-drawer .plugin-card-copy strong,.mobile-plugin-drawer .plugin-card-copy small{white-space:normal}
 }
+
+
+/* OMNIX interaction polish: consistent, smooth feedback on every tap */
+:root{
+  --tap-ease:cubic-bezier(.2,.75,.25,1);
+  --tap-duration:180ms;
+}
+button,a,[role="button"],input,textarea,select{
+  -webkit-tap-highlight-color:transparent;
+}
+button,a,[role="button"]{
+  transition:
+    transform var(--tap-duration) var(--tap-ease),
+    background-color var(--tap-duration) var(--tap-ease),
+    border-color var(--tap-duration) var(--tap-ease),
+    color var(--tap-duration) var(--tap-ease),
+    box-shadow var(--tap-duration) var(--tap-ease),
+    opacity var(--tap-duration) var(--tap-ease),
+    filter var(--tap-duration) var(--tap-ease);
+  touch-action:manipulation;
+}
+button:active,[role="button"]:active{
+  transform:scale(.97);
+  filter:brightness(1.12);
+}
+a:active{opacity:.82}
+button:focus-visible,a:focus-visible,[role="button"]:focus-visible{
+  outline:2px solid rgba(255,105,130,.9);
+  outline-offset:3px;
+}
+button:disabled{
+  cursor:not-allowed;
+  transform:none;
+  filter:none;
+}
+@media(hover:hover) and (pointer:fine){
+  .side-link:hover,.history-item:hover,.mobile-menu button:hover{
+    background:rgba(255,255,255,.055);
+    color:#fff;
+  }
+  .mode-chip:hover,.attach-button:hover,.top-new:hover{
+    border-color:rgba(255,105,130,.65);
+    color:#fff;
+    box-shadow:0 4px 18px rgba(239,51,72,.12);
+  }
+  .send-button:hover,.new-chat:hover{
+    filter:brightness(1.12);
+    box-shadow:0 0 24px rgba(239,51,72,.28);
+  }
+}
+.mobile-menu{
+  transform-origin:top right;
+  animation:omnix-menu-enter 190ms var(--tap-ease) both;
+}
+.plugin-drawer{
+  animation:omnix-panel-enter 180ms var(--tap-ease) both;
+}
+.message{
+  animation:omnix-message-enter 220ms var(--tap-ease) both;
+}
+@keyframes omnix-menu-enter{
+  from{opacity:0;transform:translateY(-7px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes omnix-panel-enter{
+  from{opacity:0;transform:translateY(-5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes omnix-message-enter{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}

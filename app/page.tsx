@@ -30,7 +30,7 @@ export default function Home() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const shouldAutoScrollRef = useRef(true);
 
   // Track whether the reader is already near the bottom. If they scroll up,

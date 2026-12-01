@@ -285,3 +285,14 @@ body { overflow-x:hidden; }
   .content { padding-left:11px; padding-right:11px; }
   .composer-area { padding-left:9px; padding-right:9px; }
 }
+
+
+/* OMNIX saved conversation workspace */
+.history-row{display:flex;align-items:center;gap:3px;min-width:0;border-radius:9px}
+.history-row.current{background:rgba(239,51,72,.09);outline:1px solid rgba(239,51,72,.18)}
+.history-row .history-item{flex:1;min-width:0}
+.history-delete{flex:0 0 28px;width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:#777f8e;font-size:18px;line-height:1;opacity:0;transition:opacity .15s,background .15s,color .15s}
+.history-row:hover .history-delete,.history-row:focus-within .history-delete{opacity:1}
+.history-delete:hover{background:#35131d;color:#ff8a9b}
+.history-row.current .history-item{color:#fff}
+@media(max-width:760px){.history-delete{opacity:1}}

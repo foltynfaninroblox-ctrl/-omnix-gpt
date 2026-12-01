@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+ <radialGradient id="bg"><stop stop-color="#4a0b12"/><stop offset=".55" stop-color="#180609"/><stop offset="1" stop-color="#030304"/></radialGradient>
+ <radialGradient id="core"><stop stop-color="#ffb0b5"/><stop offset=".22" stop-color="#ff3448"/><stop offset=".72" stop-color="#a60019"/><stop offset="1" stop-color="#39000a"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <clipPath id="ball"><circle cx="128" cy="128" r="42"/></clipPath>
+</defs>
+<rect width="256" height="256" rx="128" fill="#020203"/>
+<circle cx="128" cy="128" r="104" fill="url(#bg)" stroke="#6d0b19" stroke-width="2" filter="url(#glow)"/>
+<circle cx="128" cy="128" r="91" fill="none" stroke="#ff394c" stroke-width="5" filter="url(#glow)"/>
+<circle cx="128" cy="128" r="77" fill="none" stroke="#f44b59" stroke-width="2" opacity=".9"/>
+<circle cx="128" cy="128" r="67" fill="none" stroke="#ff9aa2" stroke-width="2" stroke-dasharray="7 7" filter="url(#glow)"/>
+<circle cx="128" cy="128" r="55" fill="none" stroke="#a92735" stroke-width="8" opacity=".9"/>
+<circle cx="128" cy="128" r="47" fill="#26070c" stroke="#ff5967" stroke-width="2"/>
+<circle cx="128" cy="128" r="42" fill="url(#core)" filter="url(#glow)"/>
+<g clip-path="url(#ball)" fill="none" stroke="#ffb1b6" stroke-width="1.5" opacity=".75">
+ <path d="M75 98 96 85 118 91 134 78 158 89 177 107 169 128 183 148 162 168 143 175 122 165 101 177 83 151 91 130 75 112Z"/>
+ <path d="m96 85 6 26 16-20 15 22 25-24m-56 22-11 18 25 13 20-29 22 24 27-9m-94 1 10 27 25 13 10-32 22 32 18-23m-65-39 22 21 20-21 22 14m-64 48-4 28m29-41 3 37m20-69 2 55"/>
+</g>
+<circle cx="128" cy="128" r="4" fill="#fff1f2" filter="url(#glow)"/>
+</svg>

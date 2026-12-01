@@ -24,6 +24,7 @@ export default function Home() {
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [composerExpanded, setComposerExpanded] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -88,6 +89,7 @@ export default function Home() {
     setInput("");
     setError("");
     setAttachments([]);
+    setComposerExpanded(false);
     setMenuOpen(false);
     inputRef.current?.focus();
   }
@@ -208,7 +210,7 @@ export default function Home() {
               <p className="welcome-copy">Ask questions, write code, explore ideas and<br className="desktop-break" /> turn your thoughts into reality.</p>
               <div className="starter-grid">
                 {starters.map((starter) => (
-                  <button className="starter-card" key={starter.title} onClick={() => { setInput(starter.prompt); inputRef.current?.focus(); }}>
+                  <button className="starter-card" key={starter.title} onClick={() => { setInput(starter.prompt); setComposerExpanded(true); inputRef.current?.focus(); }}>
                     <span className="starter-icon">{starter.icon}</span>
                     <strong>{starter.title}</strong>
                     <span className="starter-prompt">{starter.detail}</span>
@@ -239,22 +241,32 @@ export default function Home() {
           )}
         </div>
 
-        <div className="composer-area">
+        <div className={"composer-area " + (composerExpanded ? "composer-is-expanded" : "composer-is-collapsed")}>
           <div className="mode-row">{modes.map((item) => (
-            <button key={item} className={"mode-chip " + (mode === item ? "selected" : "")} onClick={() => setMode(item)}>{item}</button>
+            <button key={item} type="button" className={"mode-chip " + (mode === item ? "selected" : "")} onClick={() => setMode(item)}>{item}</button>
           ))}</div>
-          <form className="composer" onSubmit={onSubmit}>
+          <form className="composer" onSubmit={onSubmit} onClick={() => { if (!composerExpanded) setComposerExpanded(true); }}>
             {attachments.length > 0 && <div className="attachment-list">{attachments.map((file, index) => (
-              <span className="attachment-chip" key={file.name + index}>{file.name}<button type="button" onClick={() => setAttachments((old) => old.filter((_, i) => i !== index))}>×</button></span>
+              <span className="attachment-chip" key={file.name + index}>{file.name}<button type="button" onClick={(event) => { event.stopPropagation(); setAttachments((old) => old.filter((_, i) => i !== index)); }}>×</button></span>
             ))}</div>}
-            <textarea ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={onKeyDown} placeholder="Message OMNIX GPT…" rows={1} maxLength={12000} aria-label="Message OMNIX GPT" />
+            <textarea ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onFocus={() => setComposerExpanded(true)} onKeyDown={onKeyDown} placeholder="Message OMNIX GPT…" rows={composerExpanded ? 2 : 1} maxLength={12000} aria-label="Message OMNIX GPT" />
             <div className="composer-footer">
               <div className="composer-tools">
-                <button className="attach-button" type="button" onClick={() => fileRef.current?.click()}>＋ Attach</button>
+                <button className="attach-button" type="button" aria-label="Attach files" title="Attach files" onClick={(event) => { event.stopPropagation(); setComposerExpanded(true); fileRef.current?.click(); }}>
+                  <span aria-hidden="true">＋</span><span className="attach-label">Attach</span>
+                </button>
                 <input ref={fileRef} className="file-input" type="file" multiple accept=".txt,.md,.js,.jsx,.ts,.tsx,.py,.lua,.luau,.json,.css,.html,.htm,.csv,.xml,.yaml,.yml,.log,.sql,.sh" onChange={onFilesSelected} />
-                <span>↵ Enter to send · Shift + Enter for a new line</span>
+                <span className="auto-label">Auto</span>
+                <span className="keyboard-hint">↵ Enter to send · Shift + Enter for a new line</span>
               </div>
-              <button className="send-button" type="submit" disabled={(!input.trim() && attachments.length === 0) || loading} aria-label="Send message">↑</button>
+              <div className="composer-actions">
+                <button className="mic-button" type="button" aria-label="Focus message input" title="Voice input" onClick={(event) => { event.stopPropagation(); setComposerExpanded(true); inputRef.current?.focus(); }}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg>
+                </button>
+                <button className="send-button" type="button" aria-label={input.trim() || attachments.length ? "Send message" : "Expand composer"} title={input.trim() || attachments.length ? "Send message" : "Expand composer"} disabled={loading} onClick={(event) => { event.stopPropagation(); if (input.trim() || attachments.length) void sendMessage(); else { setComposerExpanded(true); inputRef.current?.focus(); } }}>
+                  {input.trim() || attachments.length ? "↑" : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h1M7 8v8M11 4v16M15 8v8M19 10v4M23 12h-1"/></svg>}
+                </button>
+              </div>
             </div>
           </form>
           <div className="footer-note">

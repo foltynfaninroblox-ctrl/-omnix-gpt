@@ -157,14 +157,14 @@ export default function Home() {
             </section>
           ) : (
             <section className="conversation" aria-live="polite">
-              <div className="conversation-heading"><span className="mini-mark">O.</span><div><strong>OMNIX GPT</strong><small>{mode} mode</small></div></div>
+              <div className="conversation-heading"><span className="mini-mark"><img src="/omnix-core.svg" alt="OMNIX AI" className="omnix-avatar-image" /></span><div><strong>OMNIX GPT</strong><small>{mode} mode</small></div></div>
               {messages.map((message, index) => (
                 <article className={`message ${message.role}`} key={index}>
-                  {message.role === "assistant" && <div className="message-avatar">O.</div>}
+                  {message.role === "assistant" && <div className="message-avatar"><img src="/omnix-core.svg" alt="OMNIX AI" className="omnix-avatar-image" /></div>}
                   <div className="message-body"><div className="message-label">{message.role === "user" ? "YOU" : "OMNIX"}</div><div className="message-text">{message.role === "assistant" ? <MarkdownMessage content={message.content} /> : (message.displayContent || message.content)}</div></div>
                 </article>
               ))}
-              {loading && <div className="thinking"><span className="message-avatar">O.</span><span className="thinking-dots"><i /><i /><i /></span><span>Thinking</span></div>}
+              {loading && <div className="thinking"><span className="message-avatar"><img src="/omnix-core.svg" alt="OMNIX AI" className="omnix-avatar-image" /></span><span className="thinking-dots"><i /><i /><i /></span><span>Thinking</span></div>}
               {error && <div className="error-box"><span>!</span>{error}<button onClick={() => void sendMessage(messages[messages.length - 1]?.content || "")}>Retry</button></div>}
               <div ref={endRef} />
             </section>

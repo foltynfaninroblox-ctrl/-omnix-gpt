@@ -249,6 +249,7 @@ export default function Home() {
               <span className="attachment-chip" key={file.name + index}>{file.name}<button type="button" onClick={(event) => { event.stopPropagation(); setAttachments((old) => old.filter((_, i) => i !== index)); }}>×</button></span>
             ))}</div>}
             <textarea ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onFocus={() => setComposerExpanded(true)} onKeyDown={onKeyDown} placeholder="Message OMNIX GPT…" rows={composerExpanded ? 2 : 1} maxLength={12000} aria-label="Message OMNIX GPT" />
+            {composerExpanded && <button className="composer-collapse" type="button" aria-label="Minimize composer" title="Minimize composer" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setComposerExpanded(false); inputRef.current?.blur(); }}>⌄</button>}
             <div className="composer-footer">
               <div className="composer-tools">
                 <button className="attach-button" type="button" aria-label="Attach files" title="Attach files" onClick={(event) => { event.stopPropagation(); setComposerExpanded(true); fileRef.current?.click(); }}>

@@ -91,7 +91,6 @@ export default function Home() {
     setAttachments([]);
     setComposerExpanded(false);
     setMenuOpen(false);
-    inputRef.current?.focus();
   }
 
   async function sendMessage(text?: string) {

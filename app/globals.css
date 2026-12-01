@@ -362,3 +362,11 @@ body { overflow-x:hidden; }
 @media(prefers-reduced-motion:no-preference){
   .composer,.composer-is-collapsed .send-button,.mic-button{transition:all .2s ease}
 }
+
+
+/* One-tap minimize control for the expanded message composer */
+.composer{position:relative}
+.composer-collapse{display:none}
+.composer-is-expanded .composer-collapse{position:absolute;top:10px;right:14px;display:grid;place-items:center;width:27px;height:27px;border:1px solid rgba(255,115,139,.25);border-radius:50%;background:rgba(12,9,13,.72);color:#e8b7c0;font-size:19px;line-height:1;z-index:2}
+.composer-is-expanded .composer-collapse:hover{background:rgba(239,51,72,.2);color:#fff}
+.composer-is-expanded .composer textarea{padding-right:38px}

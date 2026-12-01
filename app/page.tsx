@@ -197,6 +197,29 @@ export default function Home() {
           </button>
           {menuOpen && <div className="mobile-menu">
             <button onClick={newChat}>＋ New chat</button>
+            <div className="mobile-menu-label">WORKSPACE</div>
+            <button type="button" className="mobile-plugin-menu-trigger" onClick={() => setPluginsOpen((open) => !open)} aria-expanded={pluginsOpen}>
+              <span>✣</span> Plugins <small>{activePlugin === "none" ? "Browse library" : "1 active"}</small>
+            </button>
+            {activePlugin !== "none" && <div className="mobile-active-plugin">
+              <span>Active: {activePlugin === "code" ? "Code Assistant" : activePlugin === "roblox" ? "Roblox Studio" : activePlugin === "research" ? "Research" : "Writing"}</span>
+              <button type="button" onClick={() => setActivePlugin("none")}>Turn off</button>
+            </div>}
+            {pluginsOpen && <section className="plugin-drawer mobile-plugin-drawer" aria-label="OMNIX plugin library">
+              <div className="plugin-drawer-head"><div><strong>Plugin library</strong><small>Choose a specialist for your next message.</small></div><button type="button" onClick={() => setPluginsOpen(false)} aria-label="Close plugins">×</button></div>
+              <div className="plugin-grid">
+                {[
+                  {id:"code",icon:"‹ ›",name:"Code Assistant",desc:"Build, explain and review code."},
+                  {id:"roblox",icon:"◈",name:"Roblox Studio",desc:"Luau scripts and Roblox systems."},
+                  {id:"research",icon:"⌕",name:"Research",desc:"Structured analysis and fact checking."},
+                  {id:"writing",icon:"✎",name:"Writing",desc:"Draft, rewrite and improve text."}
+                ].map((plugin) => <button type="button" key={plugin.id} className={"plugin-card " + (activePlugin === plugin.id ? "selected" : "")} onClick={() => { setActivePlugin(plugin.id); setPluginsOpen(false); }}>
+                  <span className="plugin-card-icon">{plugin.icon}</span><span className="plugin-card-copy"><strong>{plugin.name}</strong><small>{plugin.desc}</small></span><span className="plugin-install">{activePlugin === plugin.id ? "Active ✓" : "Use"}</span>
+                </button>)}
+              </div>
+              <p className="plugin-disclaimer">Built-in OMNIX plugins. External app connections and live web search are not enabled yet.</p>
+              <button type="button" className="plugin-clear" onClick={() => { setActivePlugin("none"); setPluginsOpen(false); }}>Turn off plugin</button>
+            </section>}
             <div className="mobile-menu-label">RECENT CHATS</div>
             {sessions.slice(0, 8).map((session) => <button key={session.id} onClick={() => openSession(session)}>{session.title}</button>)}
           </div>}
@@ -243,27 +266,6 @@ export default function Home() {
         </div>
 
         <div className={"composer-area " + (composerExpanded ? "composer-is-expanded" : "composer-is-collapsed")}>
-          <div className="plugin-toolbar">
-            <button type="button" className={"plugin-trigger " + (pluginsOpen ? "is-open" : "")} onClick={() => setPluginsOpen((open) => !open)} aria-expanded={pluginsOpen}>
-              <span className="plugin-trigger-icon">✣</span> Plugins <span className="plugin-count">{activePlugin === "none" ? "Browse" : "1 active"}</span>
-            </button>
-            {activePlugin !== "none" && <button type="button" className="active-plugin-pill" onClick={() => setActivePlugin("none")}>✕ {activePlugin === "code" ? "Code Assistant" : activePlugin === "roblox" ? "Roblox Studio" : activePlugin === "research" ? "Research" : "Writing"} </button>}
-          </div>
-          {pluginsOpen && <section className="plugin-drawer" aria-label="OMNIX plugin library">
-            <div className="plugin-drawer-head"><div><strong>Plugin library</strong><small>Choose a specialist to enhance your next message.</small></div><button type="button" onClick={() => setPluginsOpen(false)} aria-label="Close plugins">×</button></div>
-            <div className="plugin-grid">
-              {[
-                {id:"code",icon:"‹ ›",name:"Code Assistant",desc:"Build, explain and review code."},
-                {id:"roblox",icon:"◈",name:"Roblox Studio",desc:"Luau scripts and Roblox systems."},
-                {id:"research",icon:"⌕",name:"Research",desc:"Structured analysis and fact checking."},
-                {id:"writing",icon:"✎",name:"Writing",desc:"Draft, rewrite and improve text."}
-              ].map((plugin) => <button type="button" key={plugin.id} className={"plugin-card " + (activePlugin === plugin.id ? "selected" : "")} onClick={() => { setActivePlugin(plugin.id); setPluginsOpen(false); }}>
-                <span className="plugin-card-icon">{plugin.icon}</span><span className="plugin-card-copy"><strong>{plugin.name}</strong><small>{plugin.desc}</small></span><span className="plugin-install">{activePlugin === plugin.id ? "Active ✓" : "Use"}</span>
-              </button>)}
-            </div>
-            <p className="plugin-disclaimer">Built-in OMNIX plugins. They add specialist instructions to your chat; external app connections and live web search are not enabled yet.</p>
-            <button type="button" className="plugin-clear" onClick={() => { setActivePlugin("none"); setPluginsOpen(false); }}>Turn off plugin</button>
-          </section>}
           <div className="mode-row">{modes.map((item) => (
             <button key={item} type="button" className={"mode-chip " + (mode === item ? "selected" : "")} onClick={() => setMode(item)}>{item}</button>
           ))}</div>

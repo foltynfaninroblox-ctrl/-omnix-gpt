@@ -5,6 +5,7 @@ import MarkdownMessage from "./components/MarkdownMessage";
 
 type Message = { role: "user" | "assistant"; content: string; displayContent?: string };
 type Attachment = { name: string; content: string };
+type ChatSession = { id: string; title: string; messages: Message[]; mode: string; updatedAt: number };
 
 const modes = ["General", "Coding", "Roblox", "Debugger", "Research", "Creative", "Math"];
 const starters = [
@@ -19,7 +20,8 @@ export default function Home() {
   const [mode, setMode] = useState("General");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [history, setHistory] = useState<string[]>([]);
+  const [sessions, setSessions] = useState<ChatSession[]>([]);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -28,8 +30,11 @@ export default function Home() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("omnix-history");
-      if (saved) setHistory(JSON.parse(saved));
+      const saved = localStorage.getItem("omnix-sessions");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setSessions(parsed.filter((item) => item && typeof item.id === "string" && Array.isArray(item.messages)));
+      }
     } catch {}
   }, []);
 
@@ -37,7 +42,48 @@ export default function Home() {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
+  function saveSession(nextMessages: Message[], nextMode: string, existingId: string | null) {
+    const firstUser = nextMessages.find((message) => message.role === "user");
+    const title = (firstUser?.displayContent || firstUser?.content || "New chat").slice(0, 48);
+    const session: ChatSession = {
+      id: existingId || (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now())),
+      title,
+      messages: nextMessages,
+      mode: nextMode,
+      updatedAt: Date.now()
+    };
+    setSessions((old) => {
+      const updated = [session, ...old.filter((item) => item.id !== session.id)].slice(0, 30);
+      try { localStorage.setItem("omnix-sessions", JSON.stringify(updated)); } catch {}
+      return updated;
+    });
+    setActiveSessionId(session.id);
+  }
+
+  function openSession(session: ChatSession) {
+    setMessages(session.messages);
+    setMode(session.mode || "General");
+    setActiveSessionId(session.id);
+    setInput("");
+    setError("");
+    setAttachments([]);
+    setMenuOpen(false);
+  }
+
+  function deleteSession(id: string) {
+    setSessions((old) => {
+      const updated = old.filter((item) => item.id !== id);
+      try { localStorage.setItem("omnix-sessions", JSON.stringify(updated)); } catch {}
+      return updated;
+    });
+    if (activeSessionId === id) {
+      setActiveSessionId(null);
+      setMessages([]);
+    }
+  }
+
   function newChat() {
+    setActiveSessionId(null);
     setMessages([]);
     setInput("");
     setError("");
@@ -66,13 +112,9 @@ export default function Home() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Something went wrong.");
       if (typeof data.reply !== "string") throw new Error("The AI returned an empty response.");
-      setMessages([...next, { role: "assistant", content: data.reply }]);
-      const title = (value || display || "New chat").slice(0, 42);
-      setHistory((old) => {
-        const updated = [title, ...old.filter((item) => item !== title)].slice(0, 12);
-        try { localStorage.setItem("omnix-history", JSON.stringify(updated)); } catch {}
-        return updated;
-      });
+      const completed = [...next, { role: "assistant" as const, content: data.reply }];
+      setMessages(completed);
+      saveSession(completed, mode, activeSessionId);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to reach OMNIX.");
     } finally {
@@ -128,11 +170,14 @@ export default function Home() {
         <button className="side-link active" onClick={newChat}><span>▤</span> AI Chat</button>
         <div className="side-label history-label">RECENT</div>
         <div className="history-list">
-          {history.length ? history.map((item, index) => (
-            <button className="history-item" key={index} title={item} onClick={() => { setMessages([{ role: "user", content: item }]); setError("This is a saved chat title; full conversation sync is not enabled yet."); }}>
-              <span>◷</span><span className="history-text">{item}</span>
-            </button>
-          )) : <p className="empty-history">Your recent chats will appear here.</p>}
+          {sessions.length ? sessions.map((session) => (
+            <div className={"history-row " + (activeSessionId === session.id ? "current" : "")} key={session.id}>
+              <button className="history-item" title={session.title} onClick={() => openSession(session)}>
+                <span>◷</span><span className="history-text">{session.title}</span>
+              </button>
+              <button className="history-delete" aria-label={"Delete " + session.title} title="Delete chat" onClick={() => deleteSession(session.id)}>×</button>
+            </div>
+          )) : <p className="empty-history">Your saved conversations will appear here.</p>}
         </div>
         <div className="sidebar-bottom">
           <div className="profile"><div className="avatar">IJ</div><div><strong>Ivan James Espino</strong><small>Workspace owner</small></div></div>
@@ -150,7 +195,7 @@ export default function Home() {
           {menuOpen && <div className="mobile-menu">
             <button onClick={newChat}>＋ New chat</button>
             <div className="mobile-menu-label">RECENT CHATS</div>
-            {history.slice(0, 5).map((item, index) => <button key={index} onClick={() => { setMessages([{ role: "user", content: item }]); setMenuOpen(false); }}>{item}</button>)}
+            {sessions.slice(0, 8).map((session) => <button key={session.id} onClick={() => openSession(session)}>{session.title}</button>)}
           </div>}
         </header>
 

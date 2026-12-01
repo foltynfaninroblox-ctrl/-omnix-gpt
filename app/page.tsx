@@ -179,14 +179,14 @@ export default function Home() {
     setMenuOpen(false);
   }
 
-  async function sendMessage(text?: string, baseMessages: Message[] = messages) {
+  async function sendMessage(text?: string, baseMessages: Message[] = messages, requestMode: string = mode, requestPlugin: string = activePlugin) {
     const value = (text ?? input).trim();
     if ((!value && attachments.length === 0) || loading) return;
     const fileText = attachments.map((file) => "\n\n--- ATTACHED FILE: " + file.name + " ---\n" + file.content + "\n--- END FILE ---").join("");
     const display = attachments.length ? value + "\n\nAttached: " + attachments.map((file) => file.name).join(", ") : value;
     shouldAutoScrollRef.current = true;
     const next: Message[] = [...baseMessages, { role: "user", content: value + fileText, displayContent: display }];
-    const pending: PendingTask = { messages: next, mode, plugin: activePlugin, lastMessage: value + fileText, savedAt: Date.now() };
+    const pending: PendingTask = { messages: next, mode: requestMode, plugin: requestPlugin, lastMessage: value + fileText, savedAt: Date.now() };
     setPendingTask(pending);
     try { localStorage.setItem("omnix-pending-task", JSON.stringify(pending)); } catch {}
     setMessages(next);
@@ -201,7 +201,7 @@ export default function Home() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.slice(-20), mode, plugin: activePlugin, workspaceFiles })
+        body: JSON.stringify({ messages: next.slice(-20), mode: requestMode, plugin: requestPlugin, workspaceFiles })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Something went wrong.");
@@ -212,7 +212,7 @@ export default function Home() {
       setPendingTask(null);
       const completed = [...next, { role: "assistant" as const, content: data.reply, activitySteps: serverSteps }];
       setMessages(completed);
-      saveSession(completed, mode, activeSessionId);
+      saveSession(completed, requestMode, activeSessionId);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to reach OMNIX.");
     } finally {
@@ -224,7 +224,7 @@ export default function Home() {
     if (!pendingTask || loading) return;
     setMode(pendingTask.mode || "General");
     setActivePlugin(pendingTask.plugin || "none");
-    void sendMessage(pendingTask.lastMessage, pendingTask.messages.slice(0, -1));
+    void sendMessage(pendingTask.lastMessage, pendingTask.messages.slice(0, -1), pendingTask.mode, pendingTask.plugin);
   }
 
   function downloadWorkspaceFile(file: WorkspaceFile) {

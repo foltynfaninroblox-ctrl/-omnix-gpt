@@ -67,7 +67,7 @@ export default function Home() {
       if (!response.ok) throw new Error(data.error || "Something went wrong.");
       const updated = [...nextMessages, { role: "assistant" as const, content: data.reply }];
       setMessages(updated);
-      const historyTitle = value || (attachments.length ? `Analyze ${attachments.map((file) => file.name).join(", ")}` : "New chat");
+      const historyTitle = value || displayContent.trim() || "New chat";
       const title = historyTitle.length > 42 ? historyTitle.slice(0, 42) + "…" : historyTitle;
       setHistory((old) => {
         const next = [title, ...old.filter((item) => item !== title)].slice(0, 12);
@@ -90,7 +90,7 @@ export default function Home() {
     const next: TextAttachment[] = [];
     for (const file of chosen.slice(0, 3 - attachments.length)) {
       if (!allowed.test(file.name)) { setError(`${file.name}: unsupported file type. Use text/code files such as .lua, .js, .ts, .py, .json, .md or .txt.`); continue; }
-      if (file.size > 8 * 1024) { setError(`${file.name}: file is over the 8 KB limit.`); continue; }
+      if (file.size > 5 * 1024) { setError(`${file.name}: file is over the 5 KB limit.`); continue; }
       try { next.push({ name: file.name, content: await file.text() }); }
       catch { setError(`Could not read ${file.name}.`); }
     }
@@ -176,7 +176,7 @@ export default function Home() {
           <form className="composer" onSubmit={onSubmit}>
             {attachments.length > 0 && <div className="attachment-list">{attachments.map((file, index) => <span className="attachment-chip" key={file.name + index}>▤ {file.name}<button type="button" aria-label={`Remove ${file.name}`} onClick={() => setAttachments((old) => old.filter((_, i) => i !== index))}>×</button></span>)}</div>}
             <textarea ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={onKeyDown} placeholder="Message OMNIX GPT…" rows={1} maxLength={12000} aria-label="Message OMNIX GPT" />
-            <div className="composer-footer"><div className="composer-tools"><button className="attach-button" type="button" onClick={() => fileInputRef.current?.click()}>＋ Attach</button><input ref={fileInputRef} className="file-input" type="file" multiple accept=".txt,.md,.js,.jsx,.ts,.tsx,.py,.lua,.luau,.json,.css,.html,.htm,.csv,.xml,.yaml,.yml,.log,.sql,.sh" onChange={onFilesSelected} /><span>↵ Enter to send · Shift + Enter for a new line</span></div><button className="send-button" type="submit" disabled={(!input.trim() && attachments.length === 0) || loading} aria-label="Send message">↑</button></div>
+            <div className="composer-footer"><div className="composer-tools"><button className="attach-button" type="button" onClick={() => fileInputRef.current?.click()} title="Attach up to 3 text or code files (5 KB each)">＋ Attach</button><input ref={fileInputRef} className="file-input" type="file" multiple accept=".txt,.md,.js,.jsx,.ts,.tsx,.py,.lua,.luau,.json,.css,.html,.htm,.csv,.xml,.yaml,.yml,.log,.sql,.sh" onChange={onFilesSelected} /><span>↵ Enter to send · Shift + Enter for a new line</span></div><button className="send-button" type="submit" disabled={(!input.trim() && attachments.length === 0) || loading} aria-label="Send message">↑</button></div>
           </form>
           <p className="disclaimer">OMNIX can make mistakes. Verify important information.</p>
         </div>

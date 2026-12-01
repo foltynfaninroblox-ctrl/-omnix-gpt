@@ -86,12 +86,25 @@ export default function MarkdownMessage({ content }: { content: string }) {
       while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) codeLines.push(lines[i++]);
       if (i < lines.length) i++;
       const code = codeLines.join("\n");
-      const artifactLanguage = /^(lua|luau)$/i.test(language);
-      if (artifactLanguage || filenameMatch) {
-        const contextLines = lines.slice(Math.max(0, i - codeLines.length - 3), Math.max(0, i - codeLines.length));
-        const contextualName = contextLines.reverse().map(value => value.match(/([A-Za-z0-9_-]+\.(?:lua|luau))\b/i)?.[1]).find(Boolean);
-        const defaultName = language.toLowerCase() === "luau" ? "RobloxScript.luau" : language.toLowerCase() === "lua" ? "RobloxScript.lua" : "GeneratedCode." + language;
-        const filename = filenameMatch?.[1] || contextualName || defaultName;
+      // Convert complete files into individual downloadable cards when the model names them
+      // either in the fence (filename="...") or in a heading immediately above the fence.
+      const contextStart = Math.max(0, i - codeLines.length - 5);
+      const contextEnd = Math.max(0, i - codeLines.length);
+      const contextLines = lines.slice(contextStart, contextEnd).reverse();
+      const filenamePatterns = [
+        /(?:filename|file|title)\\s*[:=]\\s*["'`]?([^"'\u0060\\s]+\\.[a-z0-9]{1,8})/i,
+        /^\\s*\\*{0,2}([A-Za-z0-9_./-]+\\.[a-z0-9]{1,8})\\*{0,2}\\s*$/i,
+        /\\b([A-Za-z0-9_./-]+\\.(?:html?|css|js|jsx|ts|tsx|py|lua|luau|json|md|sql|sh|yml|yaml))\\b/i
+      ];
+      const contextualName = contextLines.map(value => {
+        for (const pattern of filenamePatterns) {
+          const match = value.match(pattern);
+          if (match?.[1]) return match[1].replace(/^["'`]|["'`]$/g, "");
+        }
+        return null;
+      }).find(Boolean);
+      const filename = filenameMatch?.[1] || contextualName;
+      if (filename) {
         blocks.push(<CodeArtifact key={blocks.length} code={code} language={language} filename={filename} />);
       } else {
         blocks.push(<CodeBlock key={blocks.length} code={code} language={language} />);

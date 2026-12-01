@@ -382,3 +382,18 @@ body { overflow-x:hidden; }
 .plugin-drawer-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:13px}.plugin-drawer-head strong{display:block;color:#fff;font-size:14px}.plugin-drawer-head small{display:block;margin-top:4px;color:#a9959d;font-size:11px}.plugin-drawer-head>button{border:0;background:transparent;color:#d6b9c1;font-size:23px}
 .plugin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.plugin-card{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;border:1px solid #34232c;border-radius:12px;background:rgba(255,255,255,.025);color:#eee;text-align:left}.plugin-card.selected{border-color:#f15a76;background:rgba(170,25,58,.18)}.plugin-card-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:rgba(239,51,72,.13);color:#ff8295;font-size:15px}.plugin-card-copy{display:block;min-width:0;flex:1}.plugin-card-copy strong{display:block;font-size:11px}.plugin-card-copy small{display:block;margin-top:4px;color:#9f9299;font-size:10px;line-height:1.35}.plugin-install{flex:0 0 auto;color:#ff8da0;font-size:10px}.plugin-disclaimer{margin:12px 0 8px;color:#8f8188;font-size:10px;line-height:1.5}.plugin-clear{padding:5px 0;border:0;background:transparent;color:#c6a5af;font-size:10px}
 @media(max-width:480px){.plugin-grid{grid-template-columns:1fr}.plugin-drawer{padding:12px}.plugin-card{padding:10px}}
+
+
+/* Plugins live inside the hamburger menu */
+@media(max-width:760px){
+  .mobile-menu{width:min(360px,calc(100vw - 28px));max-height:78vh;overflow-y:auto;overscroll-behavior:contain}
+  .mobile-menu .mobile-plugin-menu-trigger{display:flex;align-items:center;gap:9px;border:1px solid rgba(255,105,130,.3);background:rgba(110,18,42,.2);color:#ffeaf0;font-weight:650}
+  .mobile-plugin-menu-trigger>span{color:#ff7188;font-size:17px}
+  .mobile-plugin-menu-trigger small{margin-left:auto;color:#b99aa4;font-size:10px;font-weight:500}
+  .mobile-active-plugin{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid rgba(255,91,119,.28);border-radius:10px;background:rgba(102,18,39,.2);color:#ffb1bd;font-size:11px}
+  .mobile-menu .mobile-active-plugin button{padding:5px 8px;border:1px solid rgba(255,91,119,.3);color:#ffb1bd;font-size:10px}
+  .mobile-plugin-drawer{margin:5px 0 8px;padding:11px}
+  .mobile-plugin-drawer .plugin-grid{grid-template-columns:1fr}
+  .mobile-plugin-drawer .plugin-card{white-space:normal}
+  .mobile-plugin-drawer .plugin-card-copy strong,.mobile-plugin-drawer .plugin-card-copy small{white-space:normal}
+}

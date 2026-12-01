@@ -1,13 +1,13 @@
 # OMNIX GPT
 
-A responsive AI chat workspace powered by the Claude API. Built with Next.js 14, React, TypeScript, and Tailwind CSS.
+A responsive AI chat workspace powered by the Groq API, with a bounded server-side tool-calling loop. Built with Next.js 14, React, TypeScript, and Tailwind CSS.
 
 ## Included
 
 - Dark, crimson-accented responsive chat interface
 - AI modes: General, Coding, Research, Creative, Math, Roblox, and Debugger
 - Built-in specialist plugins, including Stickman Director for animated story scripts, storyboards, narration, captions, and video-generation prompts
-- Server-side Claude Messages API integration
+- Server-side Groq Chat Completions integration\n- Autonomous task planning and allowlisted tools: arithmetic, text analysis, and checklist verification\n- Bounded tool-call loop with server-reported activity steps\n- Explicit limits: no arbitrary code execution, live web search, file mutation, or deployment tools are connected
 - API key kept on the server; never exposed to browser JavaScript
 - Local recent-chat titles (stored in the browser)
 - Loading, retry, and provider-error states
@@ -17,7 +17,7 @@ A responsive AI chat workspace powered by the Claude API. Built with Next.js 14,
 ## Requirements
 
 - Node.js 20 or newer
-- An Anthropic API key with API billing/credits enabled
+- A Groq API key
 
 ## Run locally
 
@@ -55,7 +55,7 @@ Do not commit `.env.local`, paste API keys into frontend files, or share screens
 
 ## API
 
-The frontend sends recent conversation messages to `POST /api/chat`. The server route calls the Anthropic Messages API at `https://api.anthropic.com/v1/messages` with the secret key from the server environment and returns the assistant text.
+The frontend sends recent conversation messages to `POST /api/chat`. The server route calls the Groq-compatible Chat Completions API at `https://api.groq.com/openai/v1/chat/completions` with the secret key from the server environment. The route can call a bounded set of allowlisted tools and returns the final answer plus actual tool activity.
 
 ## Stickman Director plugin
 

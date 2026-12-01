@@ -2,13 +2,26 @@ import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://omnix-gpt.vercel.app";
+  const lastModified = new Date();
 
   return [
     {
       url: baseUrl,
-      lastModified: new Date(),
+      lastModified,
       changeFrequency: "weekly",
       priority: 1
+    },
+    {
+      url: `${baseUrl}/studio`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.7
+    },
+    {
+      url: `${baseUrl}/roblox-studio`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.7
     }
   ];
 }

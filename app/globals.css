@@ -492,3 +492,33 @@ button:disabled{
 .code-artifact-actions button:hover{border-color:#a33a50;color:#ff8293}
 .code-artifact-preview{flex-basis:100%;width:100%;max-height:340px;overflow:auto;margin:0;padding:14px;border-top:1px solid #343944;background:#0c0e13;color:#e7eaf0;font:11px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
 @media(max-width:480px){.code-artifact{margin:13px 0 17px}.code-artifact-main{gap:10px;padding:11px 8px}.code-artifact-icon{flex-basis:42px;width:42px;height:48px}.code-artifact-meta strong{font-size:12px}.code-artifact-actions{gap:4px;padding-right:8px}.code-artifact-actions button{width:32px;height:34px}}
+
+
+/* Transparent task activity timeline — user-facing progress, not private reasoning */
+.activity-live,.activity-log{width:100%;max-width:760px;margin:16px 0 20px;border:1px solid rgba(255,255,255,.09);border-radius:16px;background:linear-gradient(145deg,rgba(24,23,27,.96),rgba(13,13,16,.96));color:#d6d3d8;overflow:hidden}
+.activity-live{padding:15px 16px 13px}
+.activity-live-heading{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.activity-live-spark{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:rgba(239,51,72,.13);color:#ff8296;font-size:19px}
+.activity-live-heading strong{display:block;color:#f4edf0;font-size:13px;font-weight:650}
+.activity-live-heading small{display:block;margin-top:3px;color:#8f8990;font-size:10px}
+.activity-live-pulse{width:7px;height:7px;margin-left:auto;border-radius:50%;background:#ff657f;box-shadow:0 0 0 4px rgba(255,101,127,.12);animation:activity-pulse 1.4s ease-in-out infinite}
+.activity-live ol,.activity-log ol{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.activity-live li,.activity-log li{display:flex;align-items:flex-start;gap:10px;min-height:31px;padding:7px 0;color:#77737a;font-size:12px;line-height:1.45}
+.activity-step-icon{display:grid;place-items:center;flex:0 0 17px;width:17px;height:17px;margin-top:0;border:1px solid rgba(255,255,255,.12);border-radius:50%;color:#777;font-size:10px}
+.activity-live li.activity-done,.activity-log li.activity-done{color:#aaa5ac}
+.activity-live li.activity-done .activity-step-icon,.activity-log li.activity-done .activity-step-icon{border-color:rgba(255,101,127,.38);background:rgba(255,101,127,.12);color:#ff8498}
+.activity-live li.activity-current{color:#f0e8ec}
+.activity-live li.activity-current .activity-step-icon{border-color:rgba(255,101,127,.55);background:rgba(255,101,127,.12)}
+.activity-live li.activity-current .activity-step-icon i{width:6px;height:6px;border-radius:50%;background:#ff7188;animation:activity-pulse 1s ease-in-out infinite}
+.activity-live li small{margin-left:auto;padding-left:8px;color:#ff879a;font-size:10px;white-space:nowrap}
+.activity-log{margin:0 0 12px;background:rgba(255,255,255,.025);border-color:rgba(255,255,255,.075)}
+.activity-log summary{display:flex;align-items:center;gap:9px;padding:10px 12px;color:#aaa2a9;font-size:11px;cursor:pointer;list-style:none}
+.activity-log summary::-webkit-details-marker{display:none}
+.activity-summary-icon{color:#ff8296;font-size:15px}
+.activity-summary-chevron{margin-left:auto;color:#817982}
+.activity-log[open] summary{border-bottom:1px solid rgba(255,255,255,.07)}
+.activity-log ol{padding:6px 12px 9px}
+.activity-log li{min-height:26px;padding:5px 0;font-size:11px}
+@keyframes activity-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+@media(max-width:760px){.activity-live{margin:12px 0 16px;padding:13px 12px}.activity-live li{font-size:11px}.activity-live li small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.activity-live-pulse,.activity-live li.activity-current .activity-step-icon i{animation:none}}

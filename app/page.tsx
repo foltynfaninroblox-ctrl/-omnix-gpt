@@ -7,7 +7,7 @@ type Message = { role: "user" | "assistant"; content: string; displayContent?: s
 type Attachment = { name: string; content: string };
 type ChatSession = { id: string; title: string; messages: Message[]; mode: string; updatedAt: number };
 
-const modes = ["General", "Coding", "Roblox", "Debugger", "Research", "Creative", "Math"];
+const modes = ["General", "Coding", "Roblox", "Game Intelligence", "Debugger", "Research", "Creative", "Math"];
 const starters = [
   { icon: "◈", title: "Build something", detail: "Plan and ship a useful web app, start to finish.", prompt: "Help me plan and build a useful web app, start to finish." },
   { icon: "‹ ›", title: "Write code", detail: "TypeScript", prompt: "Write a clean, well-documented TypeScript example for " },
@@ -35,7 +35,9 @@ export default function Home() {
   const contentRef = useRef<HTMLDivElement>(null);
   const shouldAutoScrollRef = useRef(true);
 
-  const activitySteps = mode === "Roblox" || activePlugin === "roblox"
+  const activitySteps = mode === "Game Intelligence" || activePlugin === "gameintel"
+    ? ["Identifying the game, platform and version", "Mapping mechanics and gameplay systems", "Separating verified details from uncertainty", "Preparing safe strategies or development tools", "Reviewing the answer"]
+    : mode === "Roblox" || activePlugin === "roblox"
     ? ["Understanding the Roblox script requirements", "Planning the Luau solution", "Preparing the script and Studio setup steps", "Reviewing the response for completeness", "Finalizing the answer"]
     : mode === "Coding" || mode === "Debugger" || activePlugin === "code"
     ? ["Understanding the task and constraints", "Planning the implementation", "Preparing code and explanations", "Reviewing for edge cases", "Finalizing the response"]
@@ -285,7 +287,7 @@ export default function Home() {
               <span>✣</span> Plugins <small>{activePlugin === "none" ? "Browse library" : "1 active"}</small>
             </button>
             {activePlugin !== "none" && <div className="mobile-active-plugin">
-              <span>Active: {activePlugin === "code" ? "Code Assistant" : activePlugin === "roblox" ? "Roblox Studio" : activePlugin === "research" ? "Research" : activePlugin === "stickman" ? "Stickman Director" : "Writing"}</span>
+              <span>Active: {activePlugin === "code" ? "Code Assistant" : activePlugin === "roblox" ? "Roblox Studio" : activePlugin === "gameintel" ? "Game Intelligence" : activePlugin === "research" ? "Research" : activePlugin === "stickman" ? "Stickman Director" : "Writing"}</span>
               <button type="button" onClick={() => setActivePlugin("none")}>Turn off</button>
             </div>}
             {pluginsOpen && <section className="plugin-drawer mobile-plugin-drawer" aria-label="OMNIX plugin library">
@@ -294,6 +296,7 @@ export default function Home() {
                 {[
                   {id:"code",icon:"‹ ›",name:"Code Assistant",desc:"Build, explain and review code."},
                   {id:"roblox",icon:"◈",name:"Roblox Studio",desc:"Luau scripts and Roblox systems."},
+                  {id:"gameintel",icon:"🎮",name:"Game Intelligence",desc:"Understand games, mechanics, strategies and safe mods."},
                   {id:"research",icon:"⌕",name:"Research",desc:"Structured analysis and fact checking."},
                   {id:"writing",icon:"✎",name:"Writing",desc:"Draft, rewrite and improve text."},
                   {id:"stickman",icon:"◉",name:"Stickman Director",desc:"Create stickman stories, storyboards and video prompts."},

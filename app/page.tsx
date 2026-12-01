@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
+import MarkdownMessage from "./components/MarkdownMessage";
 
 type Message = { role: "user" | "assistant"; content: string };
 const modes = ["General", "Coding", "Roblox", "Debugger", "Research", "Creative", "Math"];
@@ -137,7 +138,7 @@ export default function Home() {
               {messages.map((message, index) => (
                 <article className={`message ${message.role}`} key={index}>
                   {message.role === "assistant" && <div className="message-avatar">O.</div>}
-                  <div className="message-body"><div className="message-label">{message.role === "user" ? "YOU" : "OMNIX"}</div><div className="message-text">{message.content}</div></div>
+                  <div className="message-body"><div className="message-label">{message.role === "user" ? "YOU" : "OMNIX"}</div><div className="message-text">{message.role === "assistant" ? <MarkdownMessage content={message.content} /> : message.content}</div></div>
                 </article>
               ))}
               {loading && <div className="thinking"><span className="message-avatar">O.</span><span className="thinking-dots"><i /><i /><i /></span><span>Thinking</span></div>}

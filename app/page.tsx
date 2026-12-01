@@ -45,6 +45,22 @@ export default function Home() {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
+  // Keep the textarea sized to its content, but reset it when the composer
+  // returns to its compact state (including after the mobile keyboard closes).
+  useEffect(() => {
+    const textarea = inputRef.current;
+    if (!textarea) return;
+    if (!composerExpanded) {
+      textarea.style.height = "";
+      textarea.style.overflowY = "hidden";
+      return;
+    }
+    textarea.style.height = "auto";
+    const nextHeight = Math.min(textarea.scrollHeight, 150);
+    textarea.style.height = nextHeight + "px";
+    textarea.style.overflowY = textarea.scrollHeight > 150 ? "auto" : "hidden";
+  }, [input, composerExpanded]);
+
   function saveSession(nextMessages: Message[], nextMode: string, existingId: string | null) {
     const firstUser = nextMessages.find((message) => message.role === "user");
     const title = (firstUser?.displayContent || firstUser?.content || "New chat").slice(0, 48);
@@ -104,6 +120,7 @@ export default function Home() {
     setMessages(next);
     setInput("");
     setAttachments([]);
+    setComposerExpanded(false);
     setError("");
     setLoading(true);
     try {
@@ -122,7 +139,6 @@ export default function Home() {
       setError(err instanceof Error ? err.message : "Unable to reach OMNIX.");
     } finally {
       setLoading(false);
-      inputRef.current?.focus();
     }
   }
 
@@ -276,7 +292,7 @@ export default function Home() {
             {attachments.length > 0 && <div className="attachment-list">{attachments.map((file, index) => (
               <span className="attachment-chip" key={file.name + index}>{file.name}<button type="button" onClick={(event) => { event.stopPropagation(); setAttachments((old) => old.filter((_, i) => i !== index)); }}>×</button></span>
             ))}</div>}
-            <textarea ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onFocus={() => setComposerExpanded(true)} onKeyDown={onKeyDown} placeholder="Message OMNIX GPT…" rows={composerExpanded ? 2 : 1} maxLength={12000} aria-label="Message OMNIX GPT" />
+            <textarea ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onFocus={() => setComposerExpanded(true)} onBlur={() => { window.setTimeout(() => { if (document.activeElement !== inputRef.current) setComposerExpanded(false); }, 120); }} onKeyDown={onKeyDown} placeholder="Message OMNIX GPT…" rows={composerExpanded ? 2 : 1} maxLength={12000} aria-label="Message OMNIX GPT" />
             {composerExpanded && <button className="composer-collapse" type="button" aria-label="Minimize composer" title="Minimize composer" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setComposerExpanded(false); inputRef.current?.blur(); }}>⌄</button>}
             <div className="composer-footer">
               <div className="composer-tools">

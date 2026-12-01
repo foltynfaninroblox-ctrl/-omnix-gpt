@@ -12,6 +12,39 @@ function inline(text: string): ReactNode[] {
   });
 }
 
+function CodeArtifact({ code, language, filename }: { code: string; language: string; filename: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const extension = language.toLowerCase() === "luau" ? "luau" : language.toLowerCase() === "lua" ? "lua" : (filename.split(".").pop() || "txt");
+  const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, "_");
+  function download() {
+    const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = safeName.includes(".") ? safeName : safeName + "." + extension;
+    document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+  }
+  async function copy() {
+    try { await navigator.clipboard.writeText(code); setCopied(true); window.setTimeout(() => setCopied(false), 1600); }
+    catch { setCopied(false); }
+  }
+  return (
+    <div className="code-artifact">
+      <button type="button" className="code-artifact-main" onClick={() => setExpanded(value => !value)} aria-expanded={expanded}>
+        <span className="code-artifact-icon" aria-hidden="true">▤</span>
+        <span className="code-artifact-meta"><strong>{safeName}</strong><small>{language.toUpperCase()} · Script file</small></span>
+        <span className="code-artifact-chevron">{expanded ? "⌃" : "⌄"}</span>
+      </button>
+      <div className="code-artifact-actions">
+        <button type="button" onClick={download} aria-label={"Download " + safeName} title="Download file">↓</button>
+        <button type="button" onClick={() => void copy()} aria-label="Copy script" title="Copy script">{copied ? "✓" : "▢"}</button>
+      </div>
+      {expanded && <pre className="code-artifact-preview"><code>{code}</code></pre>}
+    </div>
+  );
+}
+
 function CodeBlock({ code, language }: { code: string; language: string }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
@@ -43,14 +76,26 @@ export default function MarkdownMessage({ content }: { content: string }) {
     const line = lines[i];
     if (!line.trim()) { i++; continue; }
 
-    const fence = line.match(/^\s*```\s*([\w.+-]*)\s*$/);
+    const fence = line.match(/^\s*```\s*([\w.+-]*)(.*)$/);
     if (fence) {
       const language = fence[1] || "code";
+      const attributes = fence[2] || "";
+      const filenameMatch = attributes.match(/(?:filename|file|title)=[\"']([^\"']+)[\"']/i);
       i++;
       const codeLines: string[] = [];
       while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) codeLines.push(lines[i++]);
       if (i < lines.length) i++;
-      blocks.push(<CodeBlock key={blocks.length} code={codeLines.join("\n")} language={language} />);
+      const code = codeLines.join("\n");
+      const artifactLanguage = /^(lua|luau)$/i.test(language);
+      if (artifactLanguage || filenameMatch) {
+        const contextLines = lines.slice(Math.max(0, i - codeLines.length - 3), Math.max(0, i - codeLines.length));
+        const contextualName = contextLines.reverse().map(value => value.match(/([A-Za-z0-9_-]+\.(?:lua|luau))\b/i)?.[1]).find(Boolean);
+        const defaultName = language.toLowerCase() === "luau" ? "RobloxScript.luau" : language.toLowerCase() === "lua" ? "RobloxScript.lua" : "GeneratedCode." + language;
+        const filename = filenameMatch?.[1] || contextualName || defaultName;
+        blocks.push(<CodeArtifact key={blocks.length} code={code} language={language} filename={filename} />);
+      } else {
+        blocks.push(<CodeBlock key={blocks.length} code={code} language={language} />);
+      }
       continue;
     }
 

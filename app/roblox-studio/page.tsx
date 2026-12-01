@@ -62,25 +62,25 @@ export default function RobloxStoryStudio() {
     if(typeof MediaRecorder==="undefined"||!canvas.captureStream){setError("Video export is not supported in this browser. Try Chrome.");return}
     const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));if(!mime){setError("This browser cannot record WebM video.");return}
     if(videoUrl)URL.revokeObjectURL(videoUrl);setVideoUrl("");setError("");setProgress(0);setRendering(true);
-    const width=format==="9:16"?360:640,height=format==="9:16"?640:360;canvas.width=width;canvas.height=height;
-    const stream=canvas.captureStream(30);const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:3000000});const chunks:BlobPart[]=[];
+    const width=format==="9:16"?270:480,height=format==="9:16"?480:270;canvas.width=width;canvas.height=height;
+    const stream=canvas.captureStream(24);const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1600000});const chunks:BlobPart[]=[];
     rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
     rec.onerror=()=>{setError("The browser could not record this video.");setRendering(false);stream.getTracks().forEach(t=>t.stop())};
     rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const url=URL.createObjectURL(new Blob(chunks,{type:"video/webm"}));setVideoUrl(url);setRendering(false);setProgress(100)};
-    const scenes=story.scenes;const total=Math.min(duration,90)*1000;const perScene=total/scenes.length;rec.start(250);const start=performance.now();
-    const frame=(now:number)=>{const elapsed=now-start;const idx=Math.min(scenes.length-1,Math.floor(elapsed/perScene));const local=(elapsed%perScene)/1000;draw(ctx,width,height,scenes[idx],idx,local);setProgress(Math.min(99,Math.round(elapsed/total*100)));if(elapsed<total)rafRef.current=requestAnimationFrame(frame);else rec.stop()};
+    const scenes=story.scenes;const total=Math.min(duration,90)*1000;const perScene=total/scenes.length;rec.start(250);const start=performance.now();let lastProgress=-1;
+    const frame=(now:number)=>{const elapsed=now-start;const idx=Math.min(scenes.length-1,Math.floor(elapsed/perScene));const local=(elapsed%perScene)/1000;draw(ctx,width,height,scenes[idx],idx,local);const nextProgress=Math.min(99,Math.floor(elapsed/total*100));if(nextProgress!==lastProgress){lastProgress=nextProgress;setProgress(nextProgress)}if(elapsed<total)rafRef.current=requestAnimationFrame(frame);else rec.stop()};
     rafRef.current=requestAnimationFrame(frame);
   }
 
   const w=format==="9:16"?360:640,h=format==="9:16"?640:360;
   return <main className="rs-shell"><header className="rs-top"><Link href="/" className="rs-back">← OMNIX GPT</Link><span>✦ ROBLOX STORY STUDIO</span></header>
-    <section className="rs-wrap"><div className="rs-intro"><small>OMNIX CREATIVE WORKSPACE / 02</small><h1>Turn a story into<br/><b>a cinematic.</b></h1><p>Build a short Roblox-inspired story, get a scene-by-scene script, then render a simple animated video locally in your browser.</p></div>
+    <section className="rs-wrap"><div className="rs-intro"><small>OMNIX CREATIVE WORKSPACE / 02</small><h1>Turn a story into<br/><b>a cinematic.</b></h1><p>Build a short Roblox-inspired story, get a scene-by-scene script, then render a lightweight animated video locally in your browser. Faster export settings reduce device load and file size.</p></div>
       <div className="rs-grid"><section className="rs-panel"><label htmlFor="idea">YOUR STORY IDEA</label><textarea id="idea" value={prompt} onChange={e=>setPrompt(e.target.value)} maxLength={3000}/>
         <div className="rs-row"><div><label htmlFor="duration">LENGTH</label><select id="duration" value={duration} onChange={e=>setDuration(Number(e.target.value))}><option value={30}>30 seconds</option><option value={60}>60 seconds</option><option value={90}>90 seconds</option></select></div><div><label htmlFor="format">FORMAT</label><select id="format" value={format} onChange={e=>setFormat(e.target.value as Format)}><option>9:16</option><option>16:9</option></select></div></div>
         <label htmlFor="language">NARRATION LANGUAGE</label><select id="language" value={language} onChange={e=>setLanguage(e.target.value)}><option>English</option><option>Filipino</option><option>Taglish</option><option>Spanish</option></select>
         <button className="rs-primary" onClick={()=>void createStory()} disabled={busy||!prompt.trim()}>{busy?"Creating your story…":"✦ Generate AI storyboard"}</button>
         {error&&<p className="rs-error">{error}</p>}
-        <p className="rs-note">AI creates the story and scene plan using your existing Groq connection. The current renderer makes an original blocky animated visual with captions; it does not capture Roblox gameplay, generate AI scene images, or add a voice track yet.</p>
+        <p className="rs-note">AI creates the story and scene plan using your existing Groq connection. Quick-render optimization: lower-resolution 24 FPS export, lighter video encoding, and progress updates only when the percentage changes. This keeps mobile rendering smoother. It still creates the current original blocky animation; AI-generated scene footage and voice tracks require a connected video/audio provider.</p>
       </section>
       <section className="rs-preview"><div className="rs-preview-head"><b>VIDEO PREVIEW</b><span>{format} · {duration}s</span></div><canvas ref={canvasRef} width={w} height={h}/><div className="rs-preview-actions"><button onClick={()=>void renderVideo()} disabled={!story||rendering}>{rendering?"Rendering…":"Render video"}</button>{videoUrl&&<a href={videoUrl} download="omnix-roblox-story.webm">↓ Download WebM</a>}</div>
         {rendering&&<div className="rs-progress"><i style={{width:progress+"%"}}/></div>}

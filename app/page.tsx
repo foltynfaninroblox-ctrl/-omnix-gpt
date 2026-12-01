@@ -189,7 +189,8 @@ export default function Home() {
         <button className="new-chat" onClick={newChat}><span>＋</span> New chat</button>
         <div className="side-label">WORKSPACE</div>
         <button className="side-link active" onClick={newChat}><span>▤</span> AI Chat</button>
-        <a className="side-link" href="/studio" style={{textDecoration:"none"}}><span>◉</span> Stickman Studio</a>\n        <a className="side-link" href="/roblox-studio" style={{textDecoration:"none"}}><span>🎬</span> Roblox Story Studio <span style={{marginLeft:"auto",fontSize:9}}>NEW</span></a>
+        <a className="side-link" href="/studio" style={{textDecoration:"none"}}><span>◉</span> Stickman Studio</a>
+        <a className="side-link" href="/roblox-studio" style={{textDecoration:"none"}}><span>🎬</span> Roblox Story Studio <span style={{marginLeft:"auto",fontSize:9}}>NEW</span></a>
         <div className="side-label history-label">RECENT</div>
         <div className="history-list">
           {sessions.length ? sessions.map((session) => (
@@ -216,7 +217,8 @@ export default function Home() {
           </button>
           {menuOpen && <div className="mobile-menu">
             <button onClick={newChat}>＋ New chat</button>
-            <a href="/studio" style={{display:"block",padding:"12px",borderRadius:9,color:"#ff8296",textDecoration:"none",fontSize:13}}>◉ Stickman Studio ↗</a>\n            <a href="/roblox-studio" style={{display:"block",padding:"12px",borderRadius:9,color:"#ff8296",textDecoration:"none",fontSize:13}}>🎬 Roblox Story Studio ↗</a>
+            <a href="/studio" style={{display:"block",padding:"12px",borderRadius:9,color:"#ff8296",textDecoration:"none",fontSize:13}}>◉ Stickman Studio ↗</a>
+            <a href="/roblox-studio" style={{display:"block",padding:"12px",borderRadius:9,color:"#ff8296",textDecoration:"none",fontSize:13}}>🎬 Roblox Story Studio ↗</a>
             <div className="mobile-menu-label">WORKSPACE</div>
             <button type="button" className="mobile-plugin-menu-trigger" onClick={() => setPluginsOpen((open) => !open)} aria-expanded={pluginsOpen}>
               <span>✣</span> Plugins <small>{activePlugin === "none" ? "Browse library" : "1 active"}</small>
@@ -233,7 +235,8 @@ export default function Home() {
                   {id:"roblox",icon:"◈",name:"Roblox Studio",desc:"Luau scripts and Roblox systems."},
                   {id:"research",icon:"⌕",name:"Research",desc:"Structured analysis and fact checking."},
                   {id:"writing",icon:"✎",name:"Writing",desc:"Draft, rewrite and improve text."},
-                  {id:"stickman",icon:"◉",name:"Stickman Director",desc:"Create stickman stories, storyboards and video prompts."},\n                  {id:"robloxstory",icon:"🎬",name:"Roblox Story Director",desc:"Write cinematic Roblox stories and scene plans."}
+                  {id:"stickman",icon:"◉",name:"Stickman Director",desc:"Create stickman stories, storyboards and video prompts."},
+                  {id:"robloxstory",icon:"🎬",name:"Roblox Story Director",desc:"Write cinematic Roblox stories and scene plans."}
                 ].map((plugin) => <button type="button" key={plugin.id} className={"plugin-card " + (activePlugin === plugin.id ? "selected" : "")} onClick={() => { setActivePlugin(plugin.id); setPluginsOpen(false); }}>
                   <span className="plugin-card-icon">{plugin.icon}</span><span className="plugin-card-copy"><strong>{plugin.name}</strong><small>{plugin.desc}</small></span><span className="plugin-install">{activePlugin === plugin.id ? "Active ✓" : "Use"}</span>
                 </button>)}

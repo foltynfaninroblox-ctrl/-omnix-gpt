@@ -206,7 +206,8 @@ export default function Home() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Something went wrong.");
       if (typeof data.reply !== "string") throw new Error("The AI returned an empty response.");
-      const serverSteps = Array.isArray(data.activitySteps) ? data.activitySteps.filter((step: unknown) => typeof step === "string") : [...activitySteps.slice(0, activityIndexRef.current + 1), "Response ready"];\n      const returnedFiles = Array.isArray(data.workspaceFiles) ? data.workspaceFiles.filter((f: any) => f && typeof f.path === "string" && typeof f.content === "string").slice(0, 30) : workspaceFiles;
+      const serverSteps = Array.isArray(data.activitySteps) ? data.activitySteps.filter((step: unknown) => typeof step === "string") : [...activitySteps.slice(0, activityIndexRef.current + 1), "Response ready"];
+      const returnedFiles = Array.isArray(data.workspaceFiles) ? data.workspaceFiles.filter((f: any) => f && typeof f.path === "string" && typeof f.content === "string").slice(0, 30) : workspaceFiles;
       setWorkspaceFiles(returnedFiles);
       try { localStorage.setItem("omnix-workspace", JSON.stringify(returnedFiles)); localStorage.removeItem("omnix-pending-task"); } catch {}
       setPendingTask(null);

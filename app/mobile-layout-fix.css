@@ -1,0 +1,128 @@
+/* OMNIX mobile width and chat alignment correction */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow-x: clip;
+}
+
+.shell {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.main-panel {
+  flex: 1 1 0%;
+  width: 0;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.content,
+.conversation,
+.composer-area {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.conversation {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.message,
+.message-body,
+.markdown-content {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.message.user {
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.message.user .message-body {
+  width: fit-content;
+  max-width: min(88%, 680px);
+  overflow-wrap: anywhere;
+}
+
+.message.assistant .message-body {
+  flex: 1 1 0%;
+  width: 100%;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.md-code,
+.md-table-wrap {
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .shell {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sidebar {
+    display: none !important;
+  }
+
+  .main-panel {
+    display: flex;
+    flex: 1 1 0%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .topbar,
+  .content,
+  .composer-area {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .content {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+
+  .conversation {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .message.user .message-body {
+    max-width: 88%;
+  }
+
+  .message.assistant .message-body {
+    flex: 1 1 0%;
+    width: 100%;
+  }
+
+  .composer-area {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+}
+
+@media (max-width: 390px) {
+  .content {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+}

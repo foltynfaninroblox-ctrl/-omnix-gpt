@@ -90,3 +90,7 @@ button{cursor:pointer}
 .attachment-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:6px 9px;border:1px solid #45303a;border-radius:8px;background:#21151c;color:#f0cbd1;font-size:10px}
 .attachment-chip button{border:0;background:transparent;color:#ff9aaa;font-size:16px;line-height:1;padding:0 2px}
 @media(max-width:480px){.composer-tools{gap:7px}.composer-tools>span{font-size:9px}.attach-button{padding:0 8px;font-size:10px}}
+
+/* OMNIX crimson-core assistant profile image */
+.omnix-avatar-image{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.mini-mark,.message-avatar{overflow:hidden;padding:0;box-shadow:0 0 16px rgba(239,51,72,.18)}

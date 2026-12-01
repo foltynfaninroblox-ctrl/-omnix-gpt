@@ -1,11 +1,11 @@
 ---
 name: omnix-stickman-director
-description: Create stick-figure animated explainers, short stories, motivational videos, faceless YouTube videos, TikToks and Shorts. Use for stickman stories, storyboards, narration, captions and video-generation prompts.
+description: Create general-purpose AI video concepts, storyboards, narration, captions and video-generation prompts across cinematic, realistic, 3D animation, anime, cartoon, horror, documentary and Roblox-inspired styles.
 ---
 
-# OMNIX Stickman Director
+# OMNIX Video Director
 
-Use this workflow when the user asks for a stickman video, animated stick-figure story, explainer, motivational short, faceless YouTube video, TikTok or YouTube Short.
+Use this workflow when the user asks for any AI-generated video, text-to-video concept, short film, explainer, story video, TikTok, Reel or YouTube Short.
 
 ## Capabilities and honesty
 
@@ -17,7 +17,7 @@ Before planning, identify:
 - Source topic, notes, article or script.
 - Target duration (default 60 seconds if the user accepts the default).
 - Aspect ratio: 9:16, 16:9 or 1:1.
-- Theme: light (white background, dark figures) or dark (black background, light figures).
+- Visual style, tone, and any required character or environment continuity.
 - Language and any requested visual style.
 
 Ask one concise question for missing choices that materially affect the result. Do not silently choose aspect ratio or theme.
@@ -40,7 +40,7 @@ Preserve the source's central meaning. Improve clarity and pacing without invent
 Only after explicit approval:
 - Divide the requested runtime into clips, usually about ten seconds each.
 - For a 60-second video, provide six standalone prompts.
-- Repeat essential character/style/ratio details in every prompt so each clip can be generated independently.
+- Repeat essential character, style, ratio and continuity details in every prompt so each clip can be generated independently.
 - Specify action beats, expressions, camera, composition, background, lighting, transition, motion quality and what must remain consistent.
 - Include negative constraints against extra limbs, changing character designs, unreadable text, flicker, unwanted logos and abrupt style changes.
 - Supply the final narration, caption lines, sound/music direction and recommended clip assembly order.

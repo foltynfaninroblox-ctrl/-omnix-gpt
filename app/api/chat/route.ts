@@ -9,7 +9,7 @@ const modes: Record<string,string> = {
   Coding:"Act as a senior engineer. Provide complete, secure, maintainable code and honest test status.",
   Roblox:"Specialize in Roblox Studio Luau. Give exact script placement and secure server-authoritative designs.",
   Debugger:"Debug methodically, separate evidence from hypotheses, and give the smallest safe fix first.",
-  Research:"Separate facts, inferences and uncertainty. Never invent sources or claim live browsing.",
+  Research:"Separate facts, inferences and uncertainty. Use web_search and read_webpage for current information when useful, and cite the URLs returned by those tools.",
   Creative:"Create original work while following the user's constraints.",
   Math:"Solve carefully, show essential steps and verify calculations."
 };

@@ -296,3 +296,69 @@ body { overflow-x:hidden; }
 .history-delete:hover{background:#35131d;color:#ff8a9b}
 .history-row.current .history-item{color:#fff}
 @media(max-width:760px){.history-delete{opacity:1}}
+
+
+/* Tap-to-expand composer: compact pill -> full two-row composer.
+   Keeps the existing OMNIX crimson palette and API submit flow. */
+.composer-is-collapsed .mode-row,
+.composer-is-collapsed .footer-note{display:none}
+.composer-is-collapsed .composer{
+  display:flex;align-items:center;gap:8px;min-height:70px;
+  padding:8px 12px;border-radius:38px;
+  background:linear-gradient(120deg,rgba(48,22,32,.94),rgba(22,16,22,.98));
+  border-color:rgba(255,115,139,.38);
+  box-shadow:0 0 32px rgba(180,20,55,.12);
+}
+.composer-is-collapsed .composer textarea{
+  flex:1;min-width:0;width:100%;min-height:40px;max-height:40px;
+  padding:9px 2px;font-size:14px;line-height:1.5;overflow:hidden;
+}
+.composer-is-collapsed .composer-footer{display:flex;flex:0 0 auto;align-items:center;padding:0;gap:7px}
+.composer-is-collapsed .composer-tools{display:contents}
+.composer-is-collapsed .attach-button{
+  display:grid;place-items:center;flex:0 0 38px;width:38px;height:42px;
+  min-height:42px;padding:0;border:0;border-radius:50%;
+  background:transparent;color:#f4e8ec;font-size:31px;line-height:1;
+}
+.composer-is-collapsed .attach-button .attach-label,
+.composer-is-collapsed .auto-label,
+.composer-is-collapsed .keyboard-hint{display:none}
+.composer-is-collapsed .composer-actions{display:flex;align-items:center;gap:9px}
+.mic-button{
+  display:grid;place-items:center;width:40px;height:42px;flex:0 0 40px;
+  padding:0;border:0;border-radius:50%;background:transparent;color:#f2e7eb;
+}
+.mic-button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.composer-actions{display:flex;align-items:center;gap:9px}
+.composer-is-collapsed .send-button{width:52px;height:52px;flex:0 0 52px;border-radius:50%;font-size:0}
+.send-button svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.composer-is-expanded .mode-row{display:flex}
+.composer-is-expanded .composer{border-radius:25px;padding:13px 16px 10px}
+.composer-is-expanded .composer textarea{min-height:58px;max-height:150px;padding:8px 5px}
+.composer-is-expanded .composer-footer{align-items:center;padding-top:8px}
+.composer-is-expanded .attach-button{
+  width:38px;height:38px;min-height:38px;padding:0;border:0;border-radius:50%;
+  display:grid;place-items:center;background:transparent;color:#f4e8ec;font-size:29px;line-height:1;
+}
+.composer-is-expanded .attach-label{display:none}
+.composer-is-expanded .auto-label{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:5px 10px;border:1px solid #343944;border-radius:18px;
+  color:#a9a1a7;font-size:11px;letter-spacing:.2px;
+}
+.composer-is-expanded .keyboard-hint{display:none}
+.composer-is-expanded .composer-actions{display:flex;align-items:center;gap:8px}
+.composer-is-expanded .mic-button{width:42px;height:42px}
+.composer-is-expanded .send-button{width:52px;height:52px;flex:0 0 52px;border-radius:50%}
+@media(max-width:760px){
+  .composer-is-collapsed .composer{min-height:68px;padding:7px 9px 7px 10px;gap:5px}
+  .composer-is-collapsed .composer textarea{font-size:13px}
+  .composer-is-collapsed .attach-button{width:36px;flex-basis:36px}
+  .composer-is-collapsed .composer-actions{gap:5px}
+  .composer-is-collapsed .send-button{width:48px;height:48px;flex-basis:48px}
+  .composer-is-expanded .composer{padding:11px 13px 9px}
+  .composer-is-expanded .composer textarea{min-height:60px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .composer,.composer-is-collapsed .send-button,.mic-button{transition:all .2s ease}
+}

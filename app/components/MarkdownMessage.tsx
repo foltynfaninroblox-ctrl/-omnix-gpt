@@ -15,7 +15,7 @@ function inline(text: string): ReactNode[] {
 function CodeArtifact({ code, language, filename }: { code: string; language: string; filename: string }) {
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
-  const extension = language.toLowerCase() === "luau" ? "luau" : language.toLowerCase() === "lua" ? "lua" : (filename.split(".").pop() || "txt");
+  const languageExtensions: Record<string, string> = { javascript: "js", typescript: "ts", tsx: "tsx", jsx: "jsx", python: "py", html: "html", css: "css", json: "json", bash: "sh", shell: "sh", sql: "sql", markdown: "md", yaml: "yml", rust: "rs", java: "java", csharp: "cs", "c++": "cpp", go: "go", ruby: "rb", php: "php", lua: "lua", luau: "luau" };\n  const extension = languageExtensions[language.toLowerCase()] || (filename.split(".").pop() || "txt");
   const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, "_");
   function download() {
     const blob = new Blob([code], { type: "text/plain;charset=utf-8" });

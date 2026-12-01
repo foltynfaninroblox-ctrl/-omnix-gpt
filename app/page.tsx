@@ -195,7 +195,7 @@ export default function Home() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Something went wrong.");
       if (typeof data.reply !== "string") throw new Error("The AI returned an empty response.");
-      const completed = [...next, { role: "assistant" as const, content: data.reply, activitySteps: [...activitySteps.slice(0, activityIndexRef.current + 1), "Response ready"] }];
+      const serverSteps = Array.isArray(data.activitySteps) ? data.activitySteps.filter((step: unknown) => typeof step === "string") : [...activitySteps.slice(0, activityIndexRef.current + 1), "Response ready"];\n      const completed = [...next, { role: "assistant" as const, content: data.reply, activitySteps: serverSteps }];
       setMessages(completed);
       saveSession(completed, mode, activeSessionId);
     } catch (err) {

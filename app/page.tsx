@@ -1,0 +1,161 @@
+"use client";
+
+import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
+
+type Message = { role: "user" | "assistant"; content: string };
+const modes = ["General", "Coding", "Research", "Creative", "Math", "Roblox"];
+
+const starters = [
+  { icon: "⌘", title: "Build something", prompt: "Help me plan and build a useful web app." },
+  { icon: "⌁", title: "Write code", prompt: "Write a clean, well-documented TypeScript example for " },
+  { icon: "◎", title: "Explore an idea", prompt: "Help me research and understand " },
+  { icon: "✳", title: "Create something", prompt: "Help me brainstorm a creative idea for " }
+];
+
+export default function Home() {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [mode, setMode] = useState("General");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [history, setHistory] = useState<string[]>([]);
+  const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("omnix-history");
+      if (saved) setHistory(JSON.parse(saved));
+    } catch { /* Ignore invalid local history. */ }
+  }, []);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
+
+  function newChat() {
+    setMessages([]);
+    setError("");
+    setInput("");
+    inputRef.current?.focus();
+  }
+
+  async function sendMessage(text = input) {
+    const value = text.trim();
+    if (!value || loading) return;
+    const nextMessages: Message[] = [...messages, { role: "user", content: value }];
+    setMessages(nextMessages);
+    setInput("");
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: nextMessages.slice(-20), mode })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Something went wrong.");
+      const updated = [...nextMessages, { role: "assistant" as const, content: data.reply }];
+      setMessages(updated);
+      const title = value.length > 42 ? value.slice(0, 42) + "…" : value;
+      setHistory((old) => {
+        const next = [title, ...old.filter((item) => item !== title)].slice(0, 12);
+        try { localStorage.setItem("omnix-history", JSON.stringify(next)); } catch { /* Storage is optional. */ }
+        return next;
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to reach OMNIX.");
+    } finally {
+      setLoading(false);
+      inputRef.current?.focus();
+    }
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void sendMessage();
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      void sendMessage();
+    }
+  }
+
+  return (
+    <main className="shell">
+      <aside className="sidebar">
+        <a className="brand" href="/" aria-label="OMNIX GPT home">
+          <span className="brand-mark">O<span>.</span></span>
+          <span className="brand-name">OMNIX<span>GPT</span></span>
+        </a>
+        <button className="new-chat" onClick={newChat}><span>＋</span> New chat</button>
+        <div className="side-label">WORKSPACE</div>
+        <button className="side-link active" onClick={newChat}><span>▤</span> AI Chat</button>
+        <div className="side-label history-label">RECENT</div>
+        <div className="history-list">
+          {history.length ? history.map((item, index) => (
+            <button className="history-item" key={index} title={item} onClick={() => { setMessages([{ role: "user", content: item }]); setError("This is a recent-chat title only; full conversation sync is not enabled yet."); }}>
+              <span>◷</span><span className="history-text">{item}</span>
+            </button>
+          )) : <p className="empty-history">Your recent chats will appear here.</p>}
+        </div>
+        <div className="sidebar-bottom">
+          <div className="profile"><div className="avatar">IJ</div><div><strong>Ivan James Espino</strong><small>Workspace owner</small></div></div>
+          <div className="creator">Made by Ivan James Espino</div>
+        </div>
+      </aside>
+
+      <section className="main-panel">
+        <header className="topbar">
+          <div className="mobile-brand"><span className="brand-mark small">O<span>.</span></span> OMNIX GPT</div>
+          <div className="top-status"><span className="status-dot" /> DEEPSEEK INTELLIGENCE</div>
+          <button className="top-new" onClick={newChat}>＋ <span>New chat</span></button>
+        </header>
+
+        <div className="content">
+          {messages.length === 0 ? (
+            <section className="welcome">
+              <div className="eyebrow"><span className="eyebrow-line" /> YOUR AI WORKSPACE <span className="eyebrow-line" /></div>
+              <div className="orb-wrap"><div className="orb"><div className="orb-core">O<span>.</span></div></div></div>
+              <h1>Think bigger.<br /><span>Build beyond.</span></h1>
+              <p className="welcome-copy">Meet your intelligent workspace. Ask questions, write code, explore ideas, and turn your thoughts into reality.</p>
+              <div className="starter-grid">
+                {starters.map((starter) => (
+                  <button className="starter-card" key={starter.title} onClick={() => { setInput(starter.prompt); inputRef.current?.focus(); }}>
+                    <span className="starter-icon">{starter.icon}</span><strong>{starter.title}</strong><span className="starter-prompt">{starter.prompt}</span><span className="card-arrow">↗</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          ) : (
+            <section className="conversation" aria-live="polite">
+              <div className="conversation-heading"><span className="mini-mark">O.</span><div><strong>OMNIX GPT</strong><small>{mode} mode</small></div></div>
+              {messages.map((message, index) => (
+                <article className={`message ${message.role}`} key={index}>
+                  {message.role === "assistant" && <div className="message-avatar">O.</div>}
+                  <div className="message-body"><div className="message-label">{message.role === "user" ? "YOU" : "OMNIX"}</div><div className="message-text">{message.content}</div></div>
+                </article>
+              ))}
+              {loading && <div className="thinking"><span className="message-avatar">O.</span><span className="thinking-dots"><i /><i /><i /></span><span>Thinking</span></div>}
+              {error && <div className="error-box"><span>!</span>{error}<button onClick={() => void sendMessage(messages[messages.length - 1]?.content || "")}>Retry</button></div>}
+              <div ref={endRef} />
+            </section>
+          )}
+        </div>
+
+        <div className="composer-area">
+          <div className="mode-row"><span className="mode-caption">MODE</span>{modes.map((item) => <button key={item} className={`mode-chip ${mode === item ? "selected" : ""}`} onClick={() => setMode(item)}>{item}</button>)}</div>
+          <form className="composer" onSubmit={onSubmit}>
+            <textarea ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={onKeyDown} placeholder="Message OMNIX GPT…" rows={1} maxLength={12000} aria-label="Message OMNIX GPT" />
+            <div className="composer-footer"><span>↵ Enter to send · Shift + Enter for a new line</span><button className="send-button" type="submit" disabled={!input.trim() || loading} aria-label="Send message">↑</button></div>
+          </form>
+          <p className="disclaimer">OMNIX can make mistakes. Verify important information.</p>
+        </div>
+      </section>
+    </main>
+  );
+}

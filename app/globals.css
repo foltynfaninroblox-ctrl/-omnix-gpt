@@ -94,3 +94,37 @@ button{cursor:pointer}
 /* OMNIX crimson-core assistant profile image */
 .omnix-avatar-image{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .mini-mark,.message-avatar{overflow:hidden;padding:0;box-shadow:0 0 16px rgba(239,51,72,.18)}
+
+
+/* Animated crimson AI core while OMNIX is thinking */
+.thinking-core-avatar{
+  position:relative;isolation:isolate;flex:0 0 42px;width:42px;height:42px;
+  padding:3px;border:1px solid rgba(255,75,96,.65);border-radius:50%;
+  background:#100509;box-shadow:0 0 12px rgba(239,51,72,.38),0 0 28px rgba(239,51,72,.18);
+  animation:omnix-core-breathe 1.8s ease-in-out infinite;
+}
+.thinking-core-avatar::before{
+  content:"";position:absolute;inset:-4px;border-radius:50%;z-index:-1;
+  background:conic-gradient(from 0deg,transparent 0 24%,#ff304c 38%,#ff9aa5 48%,transparent 62% 100%);
+  animation:omnix-core-spin 2.4s linear infinite;
+  filter:drop-shadow(0 0 5px rgba(255,48,76,.8));
+}
+.thinking-core-avatar::after{
+  content:"";position:absolute;inset:-7px;border:1px solid rgba(255,55,80,.24);
+  border-radius:50%;animation:omnix-core-ring 1.8s ease-out infinite;pointer-events:none;
+}
+.thinking-core-avatar .omnix-avatar-image{
+  position:relative;z-index:1;width:100%;height:100%;border-radius:50%;
+  animation:omnix-core-image 1.8s ease-in-out infinite;
+}
+.thinking .thinking-dots i{width:6px;height:6px;box-shadow:0 0 8px rgba(255,55,80,.8)}
+.thinking>span:last-child{letter-spacing:.7px;animation:omnix-thinking-glow 1.6s ease-in-out infinite}
+@keyframes omnix-core-spin{to{transform:rotate(360deg)}}
+@keyframes omnix-core-breathe{50%{box-shadow:0 0 18px rgba(239,51,72,.7),0 0 38px rgba(239,51,72,.3);transform:scale(1.045)}}
+@keyframes omnix-core-ring{0%{transform:scale(.88);opacity:.75}100%{transform:scale(1.45);opacity:0}}
+@keyframes omnix-core-image{50%{filter:brightness(1.3) saturate(1.2)}}
+@keyframes omnix-thinking-glow{50%{color:#ffd0d6;text-shadow:0 0 10px rgba(255,65,90,.55)}}
+@media(prefers-reduced-motion:reduce){
+ .thinking-core-avatar,.thinking-core-avatar::before,.thinking-core-avatar::after,
+ .thinking-core-avatar .omnix-avatar-image,.thinking .thinking-dots i,.thinking>span:last-child{animation:none}
+}

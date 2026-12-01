@@ -522,3 +522,32 @@ button:disabled{
 @keyframes activity-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
 @media(max-width:760px){.activity-live{margin:12px 0 16px;padding:13px 12px}.activity-live li{font-size:11px}.activity-live li small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.activity-live-pulse,.activity-live li.activity-current .activity-step-icon i{animation:none}}
+
+
+/* Claude-style standalone code file cards */
+.code-artifact{display:flex;align-items:stretch;gap:0;min-height:112px;border:1px solid #414141;border-radius:22px;background:#191919;overflow:hidden}
+.code-artifact-main{display:flex;align-items:center;gap:22px;flex:1;min-width:0;padding:12px 18px}
+.code-artifact-icon{flex:0 0 82px;width:82px;height:88px;border:1px solid #4b4b4b;border-radius:16px;background:#1c1c1c;color:#ededed;font-size:0}
+.code-artifact-icon svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.code-artifact-meta{gap:9px}
+.code-artifact-meta strong{font-size:clamp(15px,2.2vw,21px);font-weight:550;color:#f5f5f5}
+.code-artifact-meta small{font-size:14px;color:#b7b7b7;letter-spacing:0}
+.code-artifact-chevron{display:none}
+.code-artifact-actions{flex:0 0 auto;align-items:center;justify-content:center;padding:0 20px 0 8px}
+.code-artifact-actions button{width:42px;height:46px;border:0;border-radius:9px;background:transparent;color:#eee;font-size:25px}
+.code-artifact-actions button:first-child{display:none}
+.code-artifact-actions button svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.code-artifact-actions button:hover{background:#292929;color:#fff}
+.code-artifact-preview{flex-basis:100%;width:100%}
+@media(max-width:480px){
+  .code-artifact{min-height:94px;border-radius:17px}
+  .code-artifact-main{gap:13px;padding:9px 10px}
+  .code-artifact-icon{flex-basis:64px;width:64px;height:72px;border-radius:12px}
+  .code-artifact-icon svg{width:32px;height:32px}
+  .code-artifact-meta{gap:6px}
+  .code-artifact-meta strong{font-size:15px}
+  .code-artifact-meta small{font-size:11px}
+  .code-artifact-actions{padding:0 9px 0 3px}
+  .code-artifact-actions button{width:36px;height:40px}
+  .code-artifact-actions button svg{width:30px;height:30px}
+}

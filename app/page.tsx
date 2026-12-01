@@ -8,16 +8,16 @@ type TextAttachment = { name: string; content: string };
 const modes = ["General", "Coding", "Roblox", "Debugger", "Research", "Creative", "Math"];
 
 const starters = [
-  { icon: "⌘", title: "Build something", prompt: "Help me plan and build a useful web app." },
-  { icon: "⌁", title: "Write code", prompt: "Write a clean, well-documented TypeScript example for " },
-  { icon: "◎", title: "Debug an issue", prompt: "Help me debug this issue. Here is the error and relevant code: " },
-  { icon: "✳", title: "Create something", prompt: "Help me brainstorm a creative idea for " }
+  { icon: "◈", title: "Build something", detail: "Plan and ship a useful web app, start to finish.", prompt: "Help me plan and build a useful web app, start to finish." },
+  { icon: "‹ ›", title: "Write code", detail: "TypeScript", prompt: "Write a clean, well-documented TypeScript example for " },
+  { icon: "⊙", title: "Debug", detail: "Fix an error", prompt: "Help me debug this issue. Here is the error and relevant code: " }
 ];
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [mode, setMode] = useState("General");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [attachments, setAttachments] = useState<TextAttachment[]>([]);
@@ -135,9 +135,10 @@ export default function Home() {
 
       <section className="main-panel">
         <header className="topbar">
-          <div className="mobile-brand"><span className="brand-mark small">O<span>.</span></span> OMNIX GPT</div>
+          <a className="mobile-brand" href="/" aria-label="OMNIX home">omnix<span>.</span></a>
           <div className="top-status"><span className="status-dot" /> GROQ INTELLIGENCE</div>
-          <button className="top-new" onClick={newChat}>＋ <span>New chat</span></button>
+          <button className="top-new" onClick={() => setMobileMenuOpen((open) => !open)} aria-label="Open menu" aria-expanded={mobileMenuOpen}><span className="menu-glyph">☰</span><span className="desktop-new-label" onClick={(event) => event.stopPropagation()}>New chat</span></button>
+          {mobileMenuOpen && <div className="mobile-menu"><button onClick={() => { newChat(); setMobileMenuOpen(false); }}>＋ New chat</button><div className="mobile-menu-label">RECENT CHATS</div>{history.slice(0, 5).map((item, index) => <button key={index} onClick={() => { setMessages([{ role: "user", content: item }]); setMobileMenuOpen(false); }}>{item}</button>}</div>}
         </header>
 
         <div className="content">
@@ -146,11 +147,11 @@ export default function Home() {
               <div className="eyebrow"><span className="eyebrow-line" /> YOUR AI WORKSPACE <span className="eyebrow-line" /></div>
               <div className="orb-wrap"><div className="orb"><div className="orb-core">O<span>.</span></div></div></div>
               <h1>Think bigger.<br /><span>Build beyond.</span></h1>
-              <p className="welcome-copy">Meet your intelligent workspace. Ask questions, write code, explore ideas, and turn your thoughts into reality.</p>
+              <p className="welcome-copy">Ask questions, write code, explore ideas and<br className="desktop-break" /> turn your thoughts into reality.</p>
               <div className="starter-grid">
                 {starters.map((starter) => (
                   <button className="starter-card" key={starter.title} onClick={() => { setInput(starter.prompt); inputRef.current?.focus(); }}>
-                    <span className="starter-icon">{starter.icon}</span><strong>{starter.title}</strong><span className="starter-prompt">{starter.prompt}</span><span className="card-arrow">↗</span>
+                    <span className="starter-icon">{starter.icon}</span><strong>{starter.title}</strong><span className="starter-prompt">{starter.detail || starter.prompt}</span><span className="card-arrow">↗</span>
                   </button>
                 ))}
               </div>

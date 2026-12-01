@@ -9,18 +9,19 @@ type ChatMessage = {
 
 const modeInstructions: Record<string, string> = {
   General: "Be a helpful, accurate, clear assistant. Explain uncertainty honestly.",
-  Coding: "Act as a senior software engineer. Provide correct, secure, maintainable code and explain important decisions. Ask for missing technical context when necessary.",
+  Coding: "Act as a senior software engineer. Provide correct, secure, maintainable code, explain important decisions, and include setup instructions when useful.",
   Research: "Be a careful research assistant. Separate established facts from assumptions, structure findings, and never invent sources.",
   Creative: "Help with creative writing and brainstorming. Match the requested style while keeping the result original.",
-  Math: "Solve mathematical problems step by step. Check calculations and clearly state assumptions.",
-  Roblox: "Help build Roblox experiences with Luau. Prefer secure server-authoritative patterns and explain where scripts belong in Roblox Studio."
+  Math: "Solve mathematical problems carefully, show useful steps, and check calculations.",
+  Roblox: "Act as an expert Roblox Studio Luau developer. Write complete, well-commented scripts and state exactly where each Script, LocalScript, or ModuleScript belongs. Prefer server-authoritative, exploit-resistant designs for the user's own experiences. Help with legitimate game development, debugging, admin tools, anti-cheat, and security testing. Do not provide scripts intended to exploit or cheat in games the user does not own, bypass anti-cheat, or harm other players.",
+  Debugger: "Act as a careful debugging engineer. Identify likely root causes, ask for missing logs or code when needed, provide a minimal fix, explain why it works, and never claim code was tested unless it actually was."
 };
 
 export async function POST(request: NextRequest) {
-  const apiKey = process.env.DEEPSEEK_API_KEY;
+  const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
     return NextResponse.json(
-      { error: "DeepSeek is not configured yet. Add DEEPSEEK_API_KEY to your server environment variables." },
+      { error: "Groq is not configured yet. Add GROQ_API_KEY to your Vercel server environment variables." },
       { status: 503 }
     );
   }
@@ -62,19 +63,19 @@ export async function POST(request: NextRequest) {
   const timeout = setTimeout(() => controller.abort(), 55000);
 
   try {
-    const upstream = await fetch("https://api.deepseek.com/chat/completions", {
+    const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: process.env.DEEPSEEK_MODEL || "deepseek-chat",
+        model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
         max_tokens: 4096,
         messages: [
           {
             role: "system",
-            content: `You are OMNIX GPT, an intelligent AI assistant. Current mode: ${mode}. ${modeInstructions[mode]} Be respectful, useful, and concise unless detail is requested.`
+            content: `You are OMNIX GPT, an intelligent AI assistant. Current mode: ${mode}. ${modeInstructions[mode]} Be respectful, useful, and concise unless detail is requested. If a task is ambiguous, ask a focused clarification instead of guessing. Format code in fenced code blocks and label the language when known.`
           },
           ...cleanMessages
         ]
@@ -87,14 +88,16 @@ export async function POST(request: NextRequest) {
 
     if (!upstream.ok) {
       const providerMessage =
-        typeof data?.error?.message === "string" ? data.error.message : "The DeepSeek API rejected the request.";
-      console.error("DeepSeek API error:", upstream.status, providerMessage);
+        typeof data?.error?.message === "string" ? data.error.message : "The Groq API rejected the request.";
+      console.error("Groq API error:", upstream.status, providerMessage);
       const status = upstream.status === 429 ? 429 : upstream.status === 401 ? 401 : 502;
       return NextResponse.json(
         {
           error: upstream.status === 401
-            ? "DeepSeek API key was rejected. Check DEEPSEEK_API_KEY in your server environment variables."
-            : providerMessage
+            ? "Groq API key was rejected. Check GROQ_API_KEY in your Vercel environment variables."
+            : upstream.status === 429
+              ? "Groq's free usage limit was reached. Wait a little and try again."
+              : providerMessage
         },
         { status }
       );
@@ -102,14 +105,14 @@ export async function POST(request: NextRequest) {
 
     const reply = data?.choices?.[0]?.message?.content;
     if (typeof reply !== "string" || !reply.trim()) {
-      return NextResponse.json({ error: "DeepSeek returned an empty response. Please try again." }, { status: 502 });
+      return NextResponse.json({ error: "Groq returned an empty response. Please try again." }, { status: 502 });
     }
 
     return NextResponse.json({ reply });
   } catch (error) {
     const message = error instanceof Error && error.name === "AbortError"
-      ? "DeepSeek took too long to respond. Please try again."
-      : "Could not connect to DeepSeek. Check your deployment and try again.";
+      ? "Groq took too long to respond. Please try again."
+      : "Could not connect to Groq. Check your deployment and try again.";
     return NextResponse.json({ error: message }, { status: 504 });
   } finally {
     clearTimeout(timeout);

@@ -145,7 +145,7 @@ export default function Home() {
           {messages.length === 0 ? (
             <section className="welcome">
               <div className="eyebrow"><span className="eyebrow-line" /> YOUR AI WORKSPACE <span className="eyebrow-line" /></div>
-              <div className="orb-wrap"><div className="orb"><div className="orb-core">O<span>.</span></div></div></div>
+              <div className="orb-wrap"><div className="orb"><div className="orb-core" aria-hidden="true" /></div></div>
               <h1>Think bigger.<br /><span>Build beyond.</span></h1>
               <p className="welcome-copy">Ask questions, write code, explore ideas and<br className="desktop-break" /> turn your thoughts into reality.</p>
               <div className="starter-grid">
@@ -179,7 +179,7 @@ export default function Home() {
             <textarea ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={onKeyDown} placeholder="Message OMNIX GPT…" rows={1} maxLength={12000} aria-label="Message OMNIX GPT" />
             <div className="composer-footer"><div className="composer-tools"><button className="attach-button" type="button" onClick={() => fileInputRef.current?.click()} title="Attach up to 3 text or code files (5 KB each)">＋ Attach</button><input ref={fileInputRef} className="file-input" type="file" multiple accept=".txt,.md,.js,.jsx,.ts,.tsx,.py,.lua,.luau,.json,.css,.html,.htm,.csv,.xml,.yaml,.yml,.log,.sql,.sh" onChange={onFilesSelected} /><span>↵ Enter to send · Shift + Enter for a new line</span></div><button className="send-button" type="submit" disabled={(!input.trim() && attachments.length === 0) || loading} aria-label="Send message">↑</button></div>
           </form>
-          <p className="disclaimer">OMNIX can make mistakes. Verify important information.</p>
+          <div className="footer-note"><p className="disclaimer">OMNIX can make mistakes. Verify important information.</p><p className="creator-credit">Made by <strong>Ivan James Espino</strong></p></div>
         </div>
       </section>
     </main>

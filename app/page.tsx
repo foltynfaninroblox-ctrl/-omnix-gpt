@@ -56,9 +56,11 @@ export default function Home() {
       return;
     }
     textarea.style.height = "auto";
-    const nextHeight = Math.min(textarea.scrollHeight, 150);
+    const mobile = window.matchMedia("(max-width: 760px)").matches;
+    const maxHeight = mobile ? 72 : 150;
+    const nextHeight = Math.min(textarea.scrollHeight, maxHeight);
     textarea.style.height = nextHeight + "px";
-    textarea.style.overflowY = textarea.scrollHeight > 150 ? "auto" : "hidden";
+    textarea.style.overflowY = textarea.scrollHeight > maxHeight ? "auto" : "hidden";
   }, [input, composerExpanded]);
 
   function saveSession(nextMessages: Message[], nextMode: string, existingId: string | null) {

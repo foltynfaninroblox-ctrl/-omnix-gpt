@@ -25,6 +25,8 @@ export default function Home() {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [composerExpanded, setComposerExpanded] = useState(false);
+  const [pluginsOpen, setPluginsOpen] = useState(false);
+  const [activePlugin, setActivePlugin] = useState("none");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -108,7 +110,7 @@ export default function Home() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.slice(-20), mode })
+        body: JSON.stringify({ messages: next.slice(-20), mode, plugin: activePlugin })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Something went wrong.");
@@ -241,6 +243,27 @@ export default function Home() {
         </div>
 
         <div className={"composer-area " + (composerExpanded ? "composer-is-expanded" : "composer-is-collapsed")}>
+          <div className="plugin-toolbar">
+            <button type="button" className={"plugin-trigger " + (pluginsOpen ? "is-open" : "")} onClick={() => setPluginsOpen((open) => !open)} aria-expanded={pluginsOpen}>
+              <span className="plugin-trigger-icon">✣</span> Plugins <span className="plugin-count">{activePlugin === "none" ? "Browse" : "1 active"}</span>
+            </button>
+            {activePlugin !== "none" && <button type="button" className="active-plugin-pill" onClick={() => setActivePlugin("none")}>✕ {activePlugin === "code" ? "Code Assistant" : activePlugin === "roblox" ? "Roblox Studio" : activePlugin === "research" ? "Research" : "Writing"} </button>}
+          </div>
+          {pluginsOpen && <section className="plugin-drawer" aria-label="OMNIX plugin library">
+            <div className="plugin-drawer-head"><div><strong>Plugin library</strong><small>Choose a specialist to enhance your next message.</small></div><button type="button" onClick={() => setPluginsOpen(false)} aria-label="Close plugins">×</button></div>
+            <div className="plugin-grid">
+              {[
+                {id:"code",icon:"‹ ›",name:"Code Assistant",desc:"Build, explain and review code."},
+                {id:"roblox",icon:"◈",name:"Roblox Studio",desc:"Luau scripts and Roblox systems."},
+                {id:"research",icon:"⌕",name:"Research",desc:"Structured analysis and fact checking."},
+                {id:"writing",icon:"✎",name:"Writing",desc:"Draft, rewrite and improve text."}
+              ].map((plugin) => <button type="button" key={plugin.id} className={"plugin-card " + (activePlugin === plugin.id ? "selected" : "")} onClick={() => { setActivePlugin(plugin.id); setPluginsOpen(false); }}>
+                <span className="plugin-card-icon">{plugin.icon}</span><span className="plugin-card-copy"><strong>{plugin.name}</strong><small>{plugin.desc}</small></span><span className="plugin-install">{activePlugin === plugin.id ? "Active ✓" : "Use"}</span>
+              </button>)}
+            </div>
+            <p className="plugin-disclaimer">Built-in OMNIX plugins. They add specialist instructions to your chat; external app connections and live web search are not enabled yet.</p>
+            <button type="button" className="plugin-clear" onClick={() => { setActivePlugin("none"); setPluginsOpen(false); }}>Turn off plugin</button>
+          </section>}
           <div className="mode-row">{modes.map((item) => (
             <button key={item} type="button" className={"mode-chip " + (mode === item ? "selected" : "")} onClick={() => setMode(item)}>{item}</button>
           ))}</div>

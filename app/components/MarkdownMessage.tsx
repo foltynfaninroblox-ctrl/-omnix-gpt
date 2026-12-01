@@ -92,9 +92,9 @@ export default function MarkdownMessage({ content }: { content: string }) {
       const contextEnd = Math.max(0, i - codeLines.length);
       const contextLines = lines.slice(contextStart, contextEnd).reverse();
       const filenamePatterns = [
-        /(?:filename|file|title)\\s*[:=]\\s*["'`]?([^"'\u0060\\s]+\\.[a-z0-9]{1,8})/i,
-        /^\\s*\\*{0,2}([A-Za-z0-9_./-]+\\.[a-z0-9]{1,8})\\*{0,2}\\s*$/i,
-        /\\b([A-Za-z0-9_./-]+\\.(?:html?|css|js|jsx|ts|tsx|py|lua|luau|json|md|sql|sh|yml|yaml))\\b/i
+        /(?:filename|file|title)\s*[:=]\s*["'`]?([^"'\u0060\s]+\.[a-z0-9]{1,8})/i,
+        /^\s*\*{0,2}([A-Za-z0-9_./-]+\.[a-z0-9]{1,8})\*{0,2}\s*$/i,
+        /\b([A-Za-z0-9_./-]+\.(?:html?|css|js|jsx|ts|tsx|py|lua|luau|json|md|sql|sh|yml|yaml))\b/i
       ];
       const contextualName = contextLines.map(value => {
         for (const pattern of filenamePatterns) {

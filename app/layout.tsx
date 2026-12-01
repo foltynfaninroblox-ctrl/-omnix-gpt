@@ -5,7 +5,10 @@ import "./mobile-layout-fix.css";
 export const metadata: Metadata = {
   title: "OMNIX GPT — Intelligence, Unlocked",
   description: "A modern AI workspace powered by DeepSeek.",
-  applicationName: "OMNIX GPT"
+  applicationName: "OMNIX GPT",
+  verification: {
+    google: "nMF2MibWMqqMyiUtCp8YIe8zSkMzkSIwaQwvXFMCd54"
+  }
 };
 
 export const viewport: Viewport = {

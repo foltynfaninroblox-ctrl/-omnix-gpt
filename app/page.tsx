@@ -3,7 +3,7 @@
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import MarkdownMessage from "./components/MarkdownMessage";
 
-type Message = { role: "user" | "assistant"; content: string };
+type Message = { role: "user" | "assistant"; content: string; displayContent?: string };\ntype TextAttachment = { name: string; content: string };
 const modes = ["General", "Coding", "Roblox", "Debugger", "Research", "Creative", "Math"];
 
 const starters = [
@@ -18,7 +18,7 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [mode, setMode] = useState("General");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState("");\n  const [attachments, setAttachments] = useState<TextAttachment[]>([]);\n  const fileInputRef = useRef<HTMLInputElement>(null);
   const [history, setHistory] = useState<string[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -74,7 +74,7 @@ export default function Home() {
     }
   }
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onFilesSelected(event: React.ChangeEvent<HTMLInputElement>) {\n    const chosen = Array.from(event.target.files || []);\n    event.target.value = "";\n    if (!chosen.length) return;\n    const allowed = /\\.(txt|md|js|jsx|ts|tsx|py|lua|luau|json|css|html|htm|csv|xml|yaml|yml|log|sql|sh)$/i;\n    const next: TextAttachment[] = [];\n    for (const file of chosen.slice(0, 3 - attachments.length)) {\n      if (!allowed.test(file.name)) { setError(`\\${file.name}: unsupported file type. Use text/code files such as .lua, .js, .ts, .py, .json, .md or .txt.`); continue; }\n      if (file.size > 100 * 1024) { setError(`\\${file.name}: file is over the 100 KB limit.`); continue; }\n      try { next.push({ name: file.name, content: await file.text() }); }\n      catch { setError(`Could not read ${file.name}.`); }\n    }\n    setAttachments((old) => [...old, ...next].slice(0, 3));\n  }\n\n  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void sendMessage();
   }
@@ -138,7 +138,7 @@ export default function Home() {
               {messages.map((message, index) => (
                 <article className={`message ${message.role}`} key={index}>
                   {message.role === "assistant" && <div className="message-avatar">O.</div>}
-                  <div className="message-body"><div className="message-label">{message.role === "user" ? "YOU" : "OMNIX"}</div><div className="message-text">{message.role === "assistant" ? <MarkdownMessage content={message.content} /> : message.content}</div></div>
+                  <div className="message-body"><div className="message-label">{message.role === "user" ? "YOU" : "OMNIX"}</div><div className="message-text">{message.role === "assistant" ? <MarkdownMessage content={message.content} /> : (message.displayContent || message.content)}</div></div>
                 </article>
               ))}
               {loading && <div className="thinking"><span className="message-avatar">O.</span><span className="thinking-dots"><i /><i /><i /></span><span>Thinking</span></div>}
@@ -152,7 +152,7 @@ export default function Home() {
           <div className="mode-row"><span className="mode-caption">MODE</span>{modes.map((item) => <button key={item} className={`mode-chip ${mode === item ? "selected" : ""}`} onClick={() => setMode(item)}>{item}</button>)}</div>
           <form className="composer" onSubmit={onSubmit}>
             <textarea ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={onKeyDown} placeholder="Message OMNIX GPT…" rows={1} maxLength={12000} aria-label="Message OMNIX GPT" />
-            <div className="composer-footer"><span>↵ Enter to send · Shift + Enter for a new line</span><button className="send-button" type="submit" disabled={!input.trim() || loading} aria-label="Send message">↑</button></div>
+            <div className="composer-footer"><div className="composer-tools"><button className="attach-button" type="button" onClick={() => fileInputRef.current?.click()}>＋ Attach</button><input ref={fileInputRef} className="file-input" type="file" multiple accept=".txt,.md,.js,.jsx,.ts,.tsx,.py,.lua,.luau,.json,.css,.html,.htm,.csv,.xml,.yaml,.yml,.log,.sql,.sh" onChange={onFilesSelected} /><span>↵ Enter to send · Shift + Enter for a new line</span></div><button className="send-button" type="submit" disabled={(!input.trim() && attachments.length === 0) || loading} aria-label="Send message">↑</button></div>
           </form>
           <p className="disclaimer">OMNIX can make mistakes. Verify important information.</p>
         </div>

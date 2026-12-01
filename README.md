@@ -7,7 +7,11 @@ A responsive AI chat workspace powered by the Groq API, with a bounded server-si
 - Dark, crimson-accented responsive chat interface
 - AI modes: General, Coding, Research, Creative, Math, Roblox, and Debugger
 - Built-in specialist plugins, including Stickman Director for animated story scripts, storyboards, narration, captions, and video-generation prompts
-- Server-side Groq Chat Completions integration\n- Bounded tool-calling loop with task planning, public web search and webpage reading\n- JavaScript/Python sandbox execution and runtime debugging through Piston\n- Browser-persisted workspace file creation, editing, listing and downloads\n- Resumable in-progress tasks in the same browser
+- Server-side Groq Chat Completions integration
+- Bounded tool-calling loop with task planning, public web search and webpage reading
+- JavaScript/Python sandbox execution and runtime debugging through Piston
+- Browser-persisted workspace file creation, editing, listing and downloads
+- Resumable in-progress tasks in the same browser
 - API key kept on the server; never exposed to browser JavaScript
 - Local recent-chat titles (stored in the browser)
 - Loading, retry, and provider-error states
@@ -32,8 +36,8 @@ A responsive AI chat workspace powered by the Groq API, with a bounded server-si
 4. Set your real key in `.env.local`:
 
    ```env
-   ANTHROPIC_API_KEY=your_real_key_here
-   ANTHROPIC_MODEL=claude-sonnet-5-5
+   GROQ_API_KEY=your_groq_api_key_here
+   GROQ_MODEL=openai/gpt-oss-120b
    ```
 
 5. Start the development server:

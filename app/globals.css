@@ -477,3 +477,18 @@ button:disabled{
     transition-duration:.01ms!important;
   }
 }
+
+
+/* Downloadable code artifact cards (Roblox Lua/Luau scripts) */
+.code-artifact{position:relative;display:flex;align-items:stretch;gap:8px;margin:16px 0 21px;min-width:0;border:1px solid #343944;border-radius:12px;background:linear-gradient(110deg,#171a20,#101217);overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18);flex-wrap:wrap}
+.code-artifact-main{display:flex;align-items:center;gap:13px;flex:1;min-width:0;padding:13px 12px 13px 14px;border:0;background:transparent;color:#f1f2f5;text-align:left}
+.code-artifact-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:54px;border:1px solid #414650;border-radius:9px;background:#20232a;color:#d5dae3;font-size:24px}
+.code-artifact-meta{display:flex;flex-direction:column;gap:5px;min-width:0}
+.code-artifact-meta strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:650}
+.code-artifact-meta small{font-size:11px;color:#9299a6;letter-spacing:.35px}
+.code-artifact-chevron{margin-left:auto;color:#aab1bd;font-size:20px;padding:0 5px}
+.code-artifact-actions{display:flex;align-items:center;gap:5px;padding:0 12px 0 0}
+.code-artifact-actions button{width:36px;height:36px;border:1px solid #3a404b;border-radius:9px;background:#20242c;color:#e8ebf1;font-size:21px}
+.code-artifact-actions button:hover{border-color:#a33a50;color:#ff8293}
+.code-artifact-preview{flex-basis:100%;width:100%;max-height:340px;overflow:auto;margin:0;padding:14px;border-top:1px solid #343944;background:#0c0e13;color:#e7eaf0;font:11px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+@media(max-width:480px){.code-artifact{margin:13px 0 17px}.code-artifact-main{gap:10px;padding:11px 8px}.code-artifact-icon{flex-basis:42px;width:42px;height:48px}.code-artifact-meta strong{font-size:12px}.code-artifact-actions{gap:4px;padding-right:8px}.code-artifact-actions button{width:32px;height:34px}}

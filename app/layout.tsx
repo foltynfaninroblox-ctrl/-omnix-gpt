@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./mobile-layout-fix.css";
+import "./composer-mobile-fix.css";
 
 export const metadata: Metadata = {
   title: "OMNIX GPT — Intelligence, Unlocked",

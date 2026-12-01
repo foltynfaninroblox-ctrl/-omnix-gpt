@@ -6,6 +6,8 @@ import MarkdownMessage from "./components/MarkdownMessage";
 type Message = { role: "user" | "assistant"; content: string; displayContent?: string; activitySteps?: string[] };
 type Attachment = { name: string; content: string };
 type ChatSession = { id: string; title: string; messages: Message[]; mode: string; updatedAt: number };
+type WorkspaceFile = { path: string; content: string; updatedAt?: number };
+type PendingTask = { messages: Message[]; mode: string; plugin: string; lastMessage: string; savedAt: number };
 
 const modes = ["General", "Coding", "Roblox", "Debugger", "Research", "Creative", "Math"];
 const starters = [
@@ -24,6 +26,8 @@ export default function Home() {
   const [error, setError] = useState("");
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [workspaceFiles, setWorkspaceFiles] = useState<WorkspaceFile[]>([]);
+  const [pendingTask, setPendingTask] = useState<PendingTask | null>(null);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [composerExpanded, setComposerExpanded] = useState(false);
@@ -91,6 +95,10 @@ export default function Home() {
 
   useEffect(() => {
     try {
+      const savedFiles = localStorage.getItem("omnix-workspace");
+      if (savedFiles) { const parsedFiles = JSON.parse(savedFiles); if (Array.isArray(parsedFiles)) setWorkspaceFiles(parsedFiles.filter((f) => f && typeof f.path === "string" && typeof f.content === "string").slice(0, 30)); }
+      const pending = localStorage.getItem("omnix-pending-task");
+      if (pending) { const parsed = JSON.parse(pending); if (parsed && Array.isArray(parsed.messages) && typeof parsed.lastMessage === "string") { setPendingTask(parsed); setMessages(parsed.messages); setMode(parsed.mode || "General"); } }
       const saved = localStorage.getItem("omnix-sessions");
       if (saved) {
         const parsed = JSON.parse(saved);
@@ -171,13 +179,16 @@ export default function Home() {
     setMenuOpen(false);
   }
 
-  async function sendMessage(text?: string) {
+  async function sendMessage(text?: string, baseMessages: Message[] = messages) {
     const value = (text ?? input).trim();
     if ((!value && attachments.length === 0) || loading) return;
     const fileText = attachments.map((file) => "\n\n--- ATTACHED FILE: " + file.name + " ---\n" + file.content + "\n--- END FILE ---").join("");
     const display = attachments.length ? value + "\n\nAttached: " + attachments.map((file) => file.name).join(", ") : value;
     shouldAutoScrollRef.current = true;
-    const next: Message[] = [...messages, { role: "user", content: value + fileText, displayContent: display }];
+    const next: Message[] = [...baseMessages, { role: "user", content: value + fileText, displayContent: display }];
+    const pending: PendingTask = { messages: next, mode, plugin: activePlugin, lastMessage: value + fileText, savedAt: Date.now() };
+    setPendingTask(pending);
+    try { localStorage.setItem("omnix-pending-task", JSON.stringify(pending)); } catch {}
     setMessages(next);
     setInput("");
     setAttachments([]);
@@ -190,12 +201,16 @@ export default function Home() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.slice(-20), mode, plugin: activePlugin })
+        body: JSON.stringify({ messages: next.slice(-20), mode, plugin: activePlugin, workspaceFiles })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Something went wrong.");
       if (typeof data.reply !== "string") throw new Error("The AI returned an empty response.");
-      const serverSteps = Array.isArray(data.activitySteps) ? data.activitySteps.filter((step: unknown) => typeof step === "string") : [...activitySteps.slice(0, activityIndexRef.current + 1), "Response ready"];\n      const completed = [...next, { role: "assistant" as const, content: data.reply, activitySteps: serverSteps }];
+      const serverSteps = Array.isArray(data.activitySteps) ? data.activitySteps.filter((step: unknown) => typeof step === "string") : [...activitySteps.slice(0, activityIndexRef.current + 1), "Response ready"];\n      const returnedFiles = Array.isArray(data.workspaceFiles) ? data.workspaceFiles.filter((f: any) => f && typeof f.path === "string" && typeof f.content === "string").slice(0, 30) : workspaceFiles;
+      setWorkspaceFiles(returnedFiles);
+      try { localStorage.setItem("omnix-workspace", JSON.stringify(returnedFiles)); localStorage.removeItem("omnix-pending-task"); } catch {}
+      setPendingTask(null);
+      const completed = [...next, { role: "assistant" as const, content: data.reply, activitySteps: serverSteps }];
       setMessages(completed);
       saveSession(completed, mode, activeSessionId);
     } catch (err) {
@@ -203,6 +218,20 @@ export default function Home() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function resumePendingTask() {
+    if (!pendingTask || loading) return;
+    setMode(pendingTask.mode || "General");
+    setActivePlugin(pendingTask.plugin || "none");
+    void sendMessage(pendingTask.lastMessage, pendingTask.messages.slice(0, -1));
+  }
+
+  function downloadWorkspaceFile(file: WorkspaceFile) {
+    const blob = new Blob([file.content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob); const link = document.createElement("a");
+    link.href = url; link.download = file.path.split("/").pop() || "omnix-file.txt";
+    document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   }
 
   async function onFilesSelected(event: ChangeEvent<HTMLInputElement>) {
@@ -330,6 +359,8 @@ export default function Home() {
             </section>
           ) : (
             <section className="conversation" aria-live="polite">
+              {pendingTask && !loading && <div className="resume-task-banner"><div><strong>Unfinished task saved</strong><small>OMNIX can continue from your last request.</small></div><button type="button" onClick={resumePendingTask}>Resume task</button><button type="button" className="resume-dismiss" onClick={() => { setPendingTask(null); try { localStorage.removeItem("omnix-pending-task"); } catch {} }}>×</button></div>}
+              {workspaceFiles.length > 0 && <div className="workspace-panel"><div className="workspace-panel-heading"><strong>OMNIX WORKSPACE</strong><span>{workspaceFiles.length} file{workspaceFiles.length === 1 ? "" : "s"}</span></div>{workspaceFiles.map((file) => <div className="workspace-file-row" key={file.path}><span>▤ {file.path}</span><button type="button" onClick={() => downloadWorkspaceFile(file)}>Download</button></div>)}</div>}
               <div className="conversation-heading">
                 <span className="mini-mark"><img src="/omnix-core.svg" alt="OMNIX AI" className="omnix-avatar-image" /></span>
                 <div><strong>OMNIX GPT</strong><small>{mode} mode</small></div>

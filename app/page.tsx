@@ -3,7 +3,7 @@
 import { ChangeEvent, FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import MarkdownMessage from "./components/MarkdownMessage";
 
-type Message = { role: "user" | "assistant"; content: string; displayContent?: string };
+type Message = { role: "user" | "assistant"; content: string; displayContent?: string; activitySteps?: string[] };
 type Attachment = { name: string; content: string };
 type ChatSession = { id: string; title: string; messages: Message[]; mode: string; updatedAt: number };
 
@@ -19,6 +19,8 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [mode, setMode] = useState("General");
   const [loading, setLoading] = useState(false);
+  const [activityIndex, setActivityIndex] = useState(0);
+  const activityIndexRef = useRef(0);
   const [error, setError] = useState("");
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
@@ -32,6 +34,26 @@ export default function Home() {
   const endRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const shouldAutoScrollRef = useRef(true);
+
+  const activitySteps = mode === "Roblox" || activePlugin === "roblox"
+    ? ["Understanding the Roblox script requirements", "Planning the Luau solution", "Preparing the script and Studio setup steps", "Reviewing the response for completeness", "Finalizing the answer"]
+    : mode === "Coding" || mode === "Debugger" || activePlugin === "code"
+    ? ["Understanding the task and constraints", "Planning the implementation", "Preparing code and explanations", "Reviewing for edge cases", "Finalizing the response"]
+    : mode === "Research" || activePlugin === "research"
+    ? ["Understanding the question", "Organizing the key points", "Preparing a clear, careful answer", "Checking for uncertainty and assumptions", "Finalizing the response"]
+    : ["Understanding your request", "Organizing the response", "Preparing a helpful answer", "Reviewing for clarity", "Finalizing the response"];
+
+  useEffect(() => {
+    if (!loading) return;
+    const timer = window.setInterval(() => {
+      setActivityIndex((current) => {
+        const next = Math.min(current + 1, activitySteps.length - 1);
+        activityIndexRef.current = next;
+        return next;
+      });
+    }, 1500);
+    return () => window.clearInterval(timer);
+  }, [loading, activitySteps.length]);
 
   // Track whether the reader is already near the bottom. If they scroll up,
   // pause automatic scrolling until they return to the bottom themselves.
@@ -161,6 +183,8 @@ export default function Home() {
     setAttachments([]);
     setComposerExpanded(false);
     setError("");
+    activityIndexRef.current = 0;
+    setActivityIndex(0);
     setLoading(true);
     try {
       const response = await fetch("/api/chat", {
@@ -171,7 +195,7 @@ export default function Home() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Something went wrong.");
       if (typeof data.reply !== "string") throw new Error("The AI returned an empty response.");
-      const completed = [...next, { role: "assistant" as const, content: data.reply }];
+      const completed = [...next, { role: "assistant" as const, content: data.reply, activitySteps: [...activitySteps.slice(0, activityIndexRef.current + 1), "Response ready"] }];
       setMessages(completed);
       saveSession(completed, mode, activeSessionId);
     } catch (err) {
@@ -315,11 +339,20 @@ export default function Home() {
                   {message.role === "assistant" && <div className="message-avatar"><img src="/omnix-core.svg" alt="OMNIX AI" className="omnix-avatar-image" /></div>}
                   <div className="message-body">
                     <div className="message-label">{message.role === "user" ? "YOU" : "OMNIX"}</div>
+                    {message.role === "assistant" && message.activitySteps && <details className="activity-log">
+                      <summary><span className="activity-summary-icon">✧</span> Completed task activity <span className="activity-summary-chevron">⌄</span></summary>
+                      <ol>{message.activitySteps.map((step, stepIndex) => <li className="activity-done" key={stepIndex}><span className="activity-step-icon">✓</span><span>{step}</span></li>)}</ol>
+                    </details>}
                     <div className="message-text">{message.role === "assistant" ? <MarkdownMessage content={message.content} /> : (message.displayContent || message.content)}</div>
                   </div>
                 </article>
               ))}
-              {loading && <div className="thinking"><span className="message-avatar thinking-core-avatar"><img src="/omnix-core.svg" alt="OMNIX AI thinking" className="omnix-avatar-image" /></span><span className="thinking-dots"><i /><i /><i /></span><span>Thinking</span></div>}
+              {loading && <div className="activity-live" aria-live="polite">
+                <div className="activity-live-heading"><span className="activity-live-spark">✧</span><div><strong>OMNIX is working</strong><small>Live task activity</small></div><span className="activity-live-pulse" /></div>
+                <ol>{activitySteps.map((step, stepIndex) => <li className={stepIndex < activityIndex ? "activity-done" : stepIndex === activityIndex ? "activity-current" : "activity-pending"} key={stepIndex}>
+                  <span className="activity-step-icon">{stepIndex < activityIndex ? "✓" : stepIndex === activityIndex ? <i /> : "·"}</span><span>{step}</span>{stepIndex === activityIndex && <small>In progress</small>}
+                </li>)}</ol>
+              </div>}
               {error && <div className="error-box"><span>!</span>{error}<button onClick={() => void sendMessage(messages[messages.length - 1]?.content || "")}>Retry</button></div>}
               <div ref={endRef} />
             </section>

@@ -30,6 +30,42 @@ export default function Home() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLElement>(null);
+  const shouldAutoScrollRef = useRef(true);
+
+  // Track whether the reader is already near the bottom. If they scroll up,
+  // pause automatic scrolling until they return to the bottom themselves.
+  useEffect(() => {
+    const contentElement = contentRef.current;
+    const updateScrollIntent = () => {
+      const element = contentRef.current;
+      if (element && element.scrollHeight > element.clientHeight + 4) {
+        shouldAutoScrollRef.current =
+          element.scrollHeight - element.scrollTop - element.clientHeight < 120;
+      } else {
+        const doc = document.documentElement;
+        shouldAutoScrollRef.current =
+          doc.scrollHeight - window.scrollY - window.innerHeight < 120;
+      }
+    };
+    contentElement?.addEventListener("scroll", updateScrollIntent, { passive: true });
+    window.addEventListener("scroll", updateScrollIntent, { passive: true });
+    updateScrollIntent();
+    return () => {
+      contentElement?.removeEventListener("scroll", updateScrollIntent);
+      window.removeEventListener("scroll", updateScrollIntent);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!shouldAutoScrollRef.current) return;
+    const element = contentRef.current;
+    if (element && element.scrollHeight > element.clientHeight + 4) {
+      element.scrollTo({ top: element.scrollHeight, behavior: "smooth" });
+    } else {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+    }
+  }, [messages, loading]);
 
   useEffect(() => {
     try {
@@ -118,6 +154,7 @@ export default function Home() {
     if ((!value && attachments.length === 0) || loading) return;
     const fileText = attachments.map((file) => "\n\n--- ATTACHED FILE: " + file.name + " ---\n" + file.content + "\n--- END FILE ---").join("");
     const display = attachments.length ? value + "\n\nAttached: " + attachments.map((file) => file.name).join(", ") : value;
+    shouldAutoScrollRef.current = true;
     const next: Message[] = [...messages, { role: "user", content: value + fileText, displayContent: display }];
     setMessages(next);
     setInput("");
@@ -249,7 +286,7 @@ export default function Home() {
           </div>}
         </header>
 
-        <div className="content">
+        <div className="content" ref={contentRef}>
           {messages.length === 0 ? (
             <section className="welcome">
               <div className="eyebrow"><span className="eyebrow-line" /> YOUR AI WORKSPACE <span className="eyebrow-line" /></div>

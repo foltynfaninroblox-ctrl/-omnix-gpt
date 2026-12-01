@@ -7,7 +7,7 @@ A responsive AI chat workspace powered by the Groq API, with a bounded server-si
 - Dark, crimson-accented responsive chat interface
 - AI modes: General, Coding, Research, Creative, Math, Roblox, and Debugger
 - Built-in specialist plugins, including Stickman Director for animated story scripts, storyboards, narration, captions, and video-generation prompts
-- Server-side Groq Chat Completions integration\n- Autonomous task planning and allowlisted tools: arithmetic, text analysis, and checklist verification\n- Bounded tool-call loop with server-reported activity steps\n- Explicit limits: no arbitrary code execution, live web search, file mutation, or deployment tools are connected
+- Server-side Groq Chat Completions integration\n- Bounded tool-calling loop with task planning, public web search and webpage reading\n- JavaScript/Python sandbox execution and runtime debugging through Piston\n- Browser-persisted workspace file creation, editing, listing and downloads\n- Resumable in-progress tasks in the same browser
 - API key kept on the server; never exposed to browser JavaScript
 - Local recent-chat titles (stored in the browser)
 - Loading, retry, and provider-error states
@@ -47,8 +47,8 @@ A responsive AI chat workspace powered by the Groq API, with a bounded server-si
 ## Deploy to Vercel
 
 1. Import this GitHub repository into Vercel.
-2. Add `ANTHROPIC_API_KEY` under Project Settings → Environment Variables.
-3. Optionally add `ANTHROPIC_MODEL` (defaults to `claude-sonnet-5-5`).
+2. Add `GROQ_API_KEY` under Project Settings → Environment Variables.
+3. Optionally add `GROQ_MODEL` (defaults to `openai/gpt-oss-120b`).
 4. Deploy or redeploy the project.
 
 Do not commit `.env.local`, paste API keys into frontend files, or share screenshots containing secrets. The `.env.example` file is only a placeholder.
@@ -63,7 +63,7 @@ Select **Plugins → Stickman Director** to create stick-figure stories and vide
 
 ## Current scope
 
-This is the initial working chat foundation. Conversation titles are saved locally in the current browser; full account login, cloud-synced conversation history, file uploads, and a database are not included yet.
+Conversation titles, the virtual workspace, and resumable task state are saved in the current browser only. There is no cloud-synced file workspace or database yet.
 
 ## Autonomous agent tools
 

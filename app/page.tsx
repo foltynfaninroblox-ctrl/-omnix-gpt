@@ -202,7 +202,7 @@ export default function Home() {
               <span>✣</span> Plugins <small>{activePlugin === "none" ? "Browse library" : "1 active"}</small>
             </button>
             {activePlugin !== "none" && <div className="mobile-active-plugin">
-              <span>Active: {activePlugin === "code" ? "Code Assistant" : activePlugin === "roblox" ? "Roblox Studio" : activePlugin === "research" ? "Research" : "Writing"}</span>
+              <span>Active: {activePlugin === "code" ? "Code Assistant" : activePlugin === "roblox" ? "Roblox Studio" : activePlugin === "research" ? "Research" : activePlugin === "stickman" ? "Stickman Director" : "Writing"}</span>
               <button type="button" onClick={() => setActivePlugin("none")}>Turn off</button>
             </div>}
             {pluginsOpen && <section className="plugin-drawer mobile-plugin-drawer" aria-label="OMNIX plugin library">
@@ -212,12 +212,13 @@ export default function Home() {
                   {id:"code",icon:"‹ ›",name:"Code Assistant",desc:"Build, explain and review code."},
                   {id:"roblox",icon:"◈",name:"Roblox Studio",desc:"Luau scripts and Roblox systems."},
                   {id:"research",icon:"⌕",name:"Research",desc:"Structured analysis and fact checking."},
-                  {id:"writing",icon:"✎",name:"Writing",desc:"Draft, rewrite and improve text."}
+                  {id:"writing",icon:"✎",name:"Writing",desc:"Draft, rewrite and improve text."},
+                  {id:"stickman",icon:"◉",name:"Stickman Director",desc:"Create stickman stories, storyboards and video prompts."}
                 ].map((plugin) => <button type="button" key={plugin.id} className={"plugin-card " + (activePlugin === plugin.id ? "selected" : "")} onClick={() => { setActivePlugin(plugin.id); setPluginsOpen(false); }}>
                   <span className="plugin-card-icon">{plugin.icon}</span><span className="plugin-card-copy"><strong>{plugin.name}</strong><small>{plugin.desc}</small></span><span className="plugin-install">{activePlugin === plugin.id ? "Active ✓" : "Use"}</span>
                 </button>)}
               </div>
-              <p className="plugin-disclaimer">Built-in OMNIX plugins. External app connections and live web search are not enabled yet.</p>
+              <p className="plugin-disclaimer">Built-in OMNIX plugins. External app connections and live web search are not enabled yet. Stickman Director creates production-ready plans and prompts; video rendering requires a connected video tool.</p>
               <button type="button" className="plugin-clear" onClick={() => { setActivePlugin("none"); setPluginsOpen(false); }}>Turn off plugin</button>
             </section>}
             <div className="mobile-menu-label">RECENT CHATS</div>

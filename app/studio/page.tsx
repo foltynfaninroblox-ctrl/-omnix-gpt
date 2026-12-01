@@ -1,124 +1,68 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
-type Format = "9:16" | "16:9";
-const clamp = (n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
+type Ratio = "9:16" | "16:9" | "1:1";
+type Style = "Cinematic" | "Realistic" | "3D animation" | "Anime" | "Cartoon" | "Horror" | "Documentary" | "Roblox-inspired";
+type Scene = { number:number; seconds:number; location?:string; action?:string; camera?:string; caption?:string; narration?:string; mood?:string; sound?:string };
 
-export default function StickmanStudio(){
-  const canvasRef=useRef<HTMLCanvasElement>(null);
-  const rafRef=useRef<number|undefined>(undefined);
-  const recorderRef=useRef<MediaRecorder|null>(null);
-  const chunksRef=useRef<BlobPart[]>([]);
-  const [topic,setTopic]=useState("A little stickman discovers a mysterious glowing door.");
-  const [format,setFormat]=useState<Format>("9:16");
-  const [duration,setDuration]=useState(10);
-  const [status,setStatus]=useState<"idle"|"rendering"|"ready"|"error">("idle");
-  const [progress,setProgress]=useState(0);
-  const [downloadUrl,setDownloadUrl]=useState("");
+export default function VideoStudio(){
+  const [prompt,setPrompt]=useState("");
+  const [style,setStyle]=useState<Style>("Cinematic");
+  const [ratio,setRatio]=useState<Ratio>("9:16");
+  const [duration,setDuration]=useState(30);
+  const [language,setLanguage]=useState("English");
+  const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
-  const [previewTick,setPreviewTick]=useState(0);
+  const [storyboard,setStoryboard]=useState<any>(null);
 
-  useEffect(()=>{ return ()=>{ if(rafRef.current) cancelAnimationFrame(rafRef.current); if(downloadUrl) URL.revokeObjectURL(downloadUrl); }; },[downloadUrl]);
-  useEffect(()=>{ preview(); },[format,topic]);
-
-  function drawFrame(ctx:CanvasRenderingContext2D,w:number,h:number,t:number,caption:string){
-    const bg=ctx.createLinearGradient(0,0,w,h); bg.addColorStop(0,"#160b13");bg.addColorStop(.55,"#090b12");bg.addColorStop(1,"#260b18");
-    ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-    for(let i=0;i<34;i++){const x=(i*137+Math.sin(t*.35+i)*18)%w;const y=(i*83)%h;ctx.fillStyle="rgba(255,90,120,"+(.12+.1*Math.sin(t+i))+")";ctx.beginPath();ctx.arc(x,y,Math.max(1,w*.0018),0,Math.PI*2);ctx.fill();}
-    const ground=h*.79;ctx.strokeStyle="rgba(255,82,112,.35)";ctx.lineWidth=Math.max(2,w*.002);ctx.beginPath();ctx.moveTo(w*.08,ground);ctx.lineTo(w*.92,ground);ctx.stroke();
-    const cx=w*(.5+Math.sin(t*.65)*.12), cy=ground-h*.17, scale=Math.min(w,h)*.0011;
-    const bob=Math.sin(t*5)*h*.008, stride=Math.sin(t*5)*h*.035;
-    ctx.save();ctx.translate(cx,cy+bob);ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#fff1f3";ctx.lineWidth=Math.max(4,scale*5);ctx.shadowColor="#ff365d";ctx.shadowBlur=18;
-    ctx.beginPath();ctx.arc(0,-h*.12, h*.035,0,Math.PI*2);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(0,-h*.085);ctx.lineTo(0,h*.025);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(0,-h*.045);ctx.lineTo(-h*.045+stride*.25,-h*.005);ctx.moveTo(0,-h*.045);ctx.lineTo(h*.045-stride*.25,-h*.005);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(0,h*.025);ctx.lineTo(-h*.035+stride,h*.095);ctx.moveTo(0,h*.025);ctx.lineTo(h*.035-stride,h*.095);ctx.stroke();ctx.restore();
-    ctx.textAlign="center";ctx.fillStyle="#ff607d";ctx.font="800 "+Math.round(w*.035)+"px system-ui";ctx.fillText("OMNIX • STICKMAN STUDIO",w/2,h*.1);
-    ctx.fillStyle="#fff";ctx.font="700 "+Math.round(w*.045)+"px system-ui";
-    const words=caption.trim().split(/\s+/);let line="",lines:string[]=[];const max=w*.82;
-    for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>max&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);
-    lines.slice(0,3).forEach((l,i)=>ctx.fillText(l,w/2,h*.22+i*h*.055));
-    ctx.fillStyle="rgba(255,255,255,.56)";ctx.font="500 "+Math.round(w*.021)+"px system-ui";ctx.fillText("MADE BY IVAN JAMES ESPINO",w/2,h*.94);
+  async function create(){
+    if(!prompt.trim()||busy)return;
+    setBusy(true);setError("");setStoryboard(null);
+    try{
+      const response=await fetch("/api/storyboard",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:prompt.trim(),duration,format:ratio,language,style})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Could not create your video plan.");
+      setStoryboard(data.storyboard);
+    }catch(e){setError(e instanceof Error?e.message:"Something went wrong. Please try again.");}
+    finally{setBusy(false);}
+  }
+  function downloadPlan(){
+    if(!storyboard)return;
+    const blob=new Blob([JSON.stringify({prompt,style,ratio,duration,storyboard},null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="omnix-video-storyboard.json";a.click();URL.revokeObjectURL(url);
   }
 
-  function preview(){
-    const canvas=canvasRef.current;if(!canvas)return;
-    const ctx=canvas.getContext("2d");if(!ctx)return;
-    drawFrame(ctx,canvas.width,canvas.height,previewTick/18,topic||"Your story starts here");
-    setPreviewTick(v=>v+1);
-  }
-
-  async function generate(){
-    const canvas=canvasRef.current;
-    if(!canvas||!topic.trim())return;
-    if(typeof MediaRecorder==="undefined"||!canvas.captureStream){setError("Video export is not supported by this browser. Try the latest Chrome.");setStatus("error");return;}
-    setError("");setProgress(0);setStatus("rendering");
-    if(downloadUrl){URL.revokeObjectURL(downloadUrl);setDownloadUrl("");}
-    const ctx=canvas.getContext("2d");if(!ctx)return;
-    const stream=canvas.captureStream(30);
-    const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));
-    if(!mime){setError("This browser does not support WebM recording.");setStatus("error");return;}
-    const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:3500000});
-    recorderRef.current=recorder;chunksRef.current=[];
-    recorder.ondataavailable=e=>{if(e.data.size)chunksRef.current.push(e.data);};
-    recorder.onerror=()=>{setError("The browser could not finish recording. Please try again.");setStatus("error");};
-    recorder.onstop=()=>{
-      stream.getTracks().forEach(track=>track.stop());
-      const blob=new Blob(chunksRef.current,{type:"video/webm"});
-      const url=URL.createObjectURL(blob);setDownloadUrl(url);setStatus("ready");setProgress(100);
-    };
-    recorder.start(250);
-    const start=performance.now(),total=duration*1000;
-    const frame=(now:number)=>{
-      const elapsed=now-start;const seconds=elapsed/1000;
-      drawFrame(ctx,canvas.width,canvas.height,seconds,topic.trim());
-      setProgress(clamp(Math.round(elapsed/total*100),0,99));
-      if(elapsed<total){rafRef.current=requestAnimationFrame(frame);}else{recorder.stop();}
-    };
-    rafRef.current=requestAnimationFrame(frame);
-  }
-
-  const width=format==="9:16"?360:640, height=format==="9:16"?640:360;
-  return <main className="studio-shell">
-    <header className="studio-top"><Link href="/" className="studio-back">← <span>OMNIX GPT</span></Link><div className="studio-pill"><i/> STICKMAN STUDIO</div></header>
-    <section className="studio-layout">
-      <div className="studio-intro"><div className="studio-kicker">CREATIVE WORKSPACE / 01</div><h1>Bring your story<br/><span>to life.</span></h1><p>Create a short animated stickman clip right in your browser. No extra API key or paid video service required.</p></div>
-      <div className="studio-grid">
-        <section className="studio-controls">
-          <label className="studio-label" htmlFor="story">YOUR STORY OR IDEA</label>
-          <textarea id="story" value={topic} onChange={e=>setTopic(e.target.value)} maxLength={180} placeholder="Describe the story you want to animate…"/>
-          <div className="studio-label">VIDEO FORMAT</div>
-          <div className="studio-options">{(["9:16","16:9"] as Format[]).map(f=><button key={f} className={format===f?"chosen":""} onClick={()=>{setFormat(f);setStatus("idle");}}>{f}<small>{f==="9:16"?"Shorts / TikTok":"YouTube / landscape"}</small></button>)}</div>
-          <div className="studio-label">CLIP LENGTH</div>
-          <div className="studio-options duration-options">{[10,20,30].map(d=><button key={d} className={duration===d?"chosen":""} onClick={()=>setDuration(d)}>{d}s</button>)}</div>
-          <button className="studio-generate" onClick={()=>void generate()} disabled={status==="rendering"||!topic.trim()}>{status==="rendering"?"Rendering your video…":"✦  Generate video"}</button>
-          {status==="rendering"&&<div className="studio-progress"><div><span>Rendering animation</span><b>{progress}%</b></div><i><span style={{width:progress+"%"}}/></i></div>}
-          {error&&<p className="studio-error">{error}</p>}
-          {status==="ready"&&downloadUrl&&<a className="studio-download" href={downloadUrl} download="omnix-stickman-video.webm">↓ Download video (.webm)</a>}
-          <p className="studio-note">Rendering happens on your device. This starter engine creates animated stickman visuals and captions; it does not yet create AI-generated scenes, voice narration, or MP4 files.</p>
+  return <main className="vs-shell">
+    <header className="vs-top"><Link href="/" className="vs-brand"><span className="vs-mark">O</span><span>OMNIX <small>GPT</small></span></Link><div className="vs-top-right"><span className="vs-live-dot"/> CREATIVE STUDIO <span className="vs-version">BETA</span></div></header>
+    <div className="vs-wrap">
+      <section className="vs-hero"><div className="vs-eyebrow">OMNIX CREATIVE ENGINE / VIDEO</div><h1>Turn your words<br/><em>into worlds.</em></h1><p>Describe the video you imagine. OMNIX will shape it into a scene-by-scene production plan, with camera direction, action, captions and narration.</p></section>
+      <div className="vs-grid">
+        <section className="vs-panel vs-form">
+          <div className="vs-panel-title"><span>01 / YOUR IDEA</span><b>✦</b></div>
+          <label htmlFor="video-prompt">WHAT SHOULD HAPPEN IN YOUR VIDEO?</label>
+          <textarea id="video-prompt" value={prompt} onChange={e=>setPrompt(e.target.value)} maxLength={3000} placeholder="Example: A lone astronaut discovers a glowing ocean beneath the ice of Europa. The camera dives underwater as enormous lights awaken in the distance…"/>
+          <div className="vs-counter">{prompt.length}/3000</div>
+          <label>VISUAL STYLE</label>
+          <div className="vs-styles">{(["Cinematic","Realistic","3D animation","Anime","Cartoon","Horror","Documentary","Roblox-inspired"] as Style[]).map(s=><button key={s} className={style===s?"active":""} onClick={()=>setStyle(s)}>{s}</button>)}</div>
+          <label>FRAME</label><div className="vs-choice">{(["9:16","16:9","1:1"] as Ratio[]).map(r=><button key={r} className={ratio===r?"active":""} onClick={()=>setRatio(r)}><b>{r}</b><small>{r==="9:16"?"Vertical":r==="16:9"?"Widescreen":"Square"}</small></button>)}</div>
+          <div className="vs-two"><div><label>DURATION</label><select value={duration} onChange={e=>setDuration(Number(e.target.value))}><option value={30}>30 seconds</option><option value={60}>60 seconds</option><option value={90}>90 seconds</option></select></div><div><label>NARRATION LANGUAGE</label><select value={language} onChange={e=>setLanguage(e.target.value)}><option>English</option><option>Filipino</option><option>Spanish</option><option>Japanese</option></select></div></div>
+          <button className="vs-generate" disabled={!prompt.trim()||busy} onClick={()=>void create()}>{busy?<><span className="vs-spinner"/> Building your scenes…</>:"✦  Generate video plan"}</button>
+          {error&&<div className="vs-error">{error}</div>}
+          <div className="vs-disclaimer">Storyboard generation uses OMNIX's connected AI endpoint. Rendering finished video files and generating cloned voice audio require separate media-provider credentials; no silent stickman animation will be substituted.</div>
         </section>
-        <section className="studio-preview-card"><div className="studio-preview-head"><span>LIVE PREVIEW</span><button onClick={preview}>↻ Refresh preview</button></div>
-          <div className={"studio-canvas-wrap "+(format==="16:9"?"landscape":"")}><canvas ref={canvasRef} width={width} height={height} /></div>
-          <div className="studio-preview-foot"><span><i/> READY TO RENDER</span><span>{format} · {duration} SEC</span></div>
+        <section className="vs-output">
+          <div className="vs-output-head"><span>02 / PRODUCTION BOARD</span><span className="vs-status">{storyboard?"PLAN READY":busy?"WORKING":"AWAITING IDEA"}</span></div>
+          {!storyboard&&!busy&&<div className="vs-empty"><div className="vs-orbit"><span>✦</span></div><h2>Your next video starts here.</h2><p>Your scene list, narration draft and camera directions will appear in this space.</p><div className="vs-empty-tags"><span>SCENES</span><span>CAMERA</span><span>NARRATION</span><span>CAPTIONS</span></div></div>}
+          {busy&&<div className="vs-loading"><div className="vs-loader"/><h2>Directing your video…</h2><p>Building the story, visual beats and scene sequence.</p></div>}
+          {storyboard&&<div className="vs-result"><div className="vs-result-title"><div><span className="vs-eyebrow">YOUR PROJECT</span><h2>{storyboard.title||"Untitled video"}</h2></div><button onClick={downloadPlan}>↓ Export plan</button></div>{storyboard.hook&&<div className="vs-hook"><small>OPENING HOOK</small><p>{storyboard.hook}</p></div>}{Array.isArray(storyboard.scenes)&&storyboard.scenes.map((scene:Scene,i:number)=><article className="vs-scene" key={scene.number||i}><div className="vs-scene-num">{String(scene.number||i+1).padStart(2,"0")}<small>{scene.seconds||"—"}s</small></div><div className="vs-scene-body"><h3>{scene.location||"Scene "+(i+1)}</h3><p>{scene.action}</p>{scene.camera&&<div><b>CAMERA</b> {scene.camera}</div>}{scene.caption&&<div><b>CAPTION</b> {scene.caption}</div>}{scene.narration&&<div><b>NARRATION</b> {scene.narration}</div>}{scene.sound&&<div><b>SOUND</b> {scene.sound}</div>}</div></article>)}{storyboard.narration&&<div className="vs-narration"><small>FULL NARRATION DRAFT</small><p>{storyboard.narration}</p></div>}<div className="vs-next-step">PRODUCTION PLAN COMPLETE <span>Video rendering is not connected yet.</span></div></div>}
         </section>
       </div>
-      <footer className="studio-credit">Made by <strong>Ivan James Espino</strong> · OMNIX GPT</footer>
-    </section>
+      <footer className="vs-footer">Made by <b>Ivan James Espino</b><span>OMNIX GPT · VIDEO STUDIO</span></footer>
+    </div>
     <style jsx>{`
-      .studio-shell{min-height:100dvh;background:radial-gradient(ellipse at 80% 0%,rgba(145,15,48,.2),transparent 38%),#08090d;color:#f5f2f4;font-family:Inter,system-ui,sans-serif}
-      .studio-top{height:68px;border-bottom:1px solid #25212a;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,70px)}
-      .studio-back{color:#f4e9ed;text-decoration:none;font-weight:800;letter-spacing:1px}.studio-back:first-letter{color:#ff526f}
-      .studio-pill{font-size:10px;letter-spacing:2px;color:#ff8296;border:1px solid #602536;border-radius:30px;padding:9px 13px}.studio-pill i,.studio-preview-foot i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff4868;box-shadow:0 0 9px #ff4868;margin-right:7px}
-      .studio-layout{max-width:1100px;margin:auto;padding:45px 24px 24px}.studio-kicker,.studio-label{font-size:10px;letter-spacing:2px;color:#a5a0a8;font-weight:800}.studio-intro h1{font-size:clamp(42px,7vw,68px);letter-spacing:-3px;line-height:1;margin:14px 0}.studio-intro h1 span{color:#ff5574}.studio-intro p{color:#a29ba4;max-width:510px;line-height:1.7;font-size:14px;margin-bottom:34px}
-      .studio-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.9fr);gap:22px;align-items:start}.studio-controls,.studio-preview-card{border:1px solid #30242d;background:linear-gradient(145deg,rgba(26,17,24,.96),rgba(12,13,19,.97));border-radius:20px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
-      .studio-controls textarea{display:block;width:100%;min-height:112px;margin:12px 0 22px;padding:14px;border-radius:12px;border:1px solid #49303a;background:#0c0c12;color:#fff;resize:vertical;outline:none;font:14px system-ui}.studio-controls textarea:focus{border-color:#e34b6b}
-      .studio-options{display:flex;gap:9px;margin:11px 0 22px}.studio-options button{flex:1;border:1px solid #3a3038;background:#12121a;color:#d9d1d7;border-radius:11px;padding:12px 9px;font-weight:700}.studio-options button.chosen{border-color:#fa5272;background:rgba(190,28,64,.19);color:#ff8ca1;box-shadow:inset 0 0 18px rgba(255,50,90,.08)}.studio-options small{display:block;font-size:9px;font-weight:500;color:#968b94;margin-top:5px}.duration-options button{flex:0 0 70px}
-      .studio-generate,.studio-download{width:100%;display:flex;justify-content:center;align-items:center;text-decoration:none;border:0;border-radius:12px;padding:15px;background:linear-gradient(110deg,#fa4669,#a9133d);color:white;font-weight:850;box-shadow:0 8px 25px rgba(200,25,65,.2)}.studio-generate:disabled{opacity:.55}.studio-download{margin-top:12px;background:#21141d;border:1px solid #a53651;color:#ff9aac}
-      .studio-note{font-size:10px;color:#8e858e;line-height:1.6;margin:15px 0 0}.studio-progress{margin-top:15px}.studio-progress>div{display:flex;justify-content:space-between;color:#cfc5cc;font-size:11px;margin-bottom:8px}.studio-progress i{display:block;height:6px;border-radius:9px;background:#30212a;overflow:hidden}.studio-progress i span{display:block;height:100%;background:#fa4669;transition:width .2s}.studio-error{color:#ff9eae;font-size:12px}
-      .studio-preview-card{padding:15px}.studio-preview-head,.studio-preview-foot{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:1.5px;color:#b4a8b0}.studio-preview-head button{border:0;background:transparent;color:#ff8296;font-size:11px}.studio-canvas-wrap{margin:14px auto;width:min(100%,270px);aspect-ratio:9/16;background:#08090d;border:1px solid #51303c;border-radius:13px;overflow:hidden;box-shadow:0 0 35px rgba(255,40,80,.1)}.studio-canvas-wrap.landscape{width:100%;aspect-ratio:16/9}.studio-canvas-wrap canvas{width:100%;height:100%;display:block}.studio-preview-foot{padding:6px 3px 2px;font-size:9px}.studio-preview-foot span:last-child{color:#8f8790}.studio-credit{text-align:center;color:#8f858d;font-size:10px;padding:25px}.studio-credit strong{color:#ff8296}
-      @media(max-width:760px){.studio-layout{padding:32px 15px 18px}.studio-intro h1{font-size:48px}.studio-intro p{font-size:13px;margin-bottom:22px}.studio-grid{grid-template-columns:1fr;gap:14px}.studio-controls,.studio-preview-card{padding:17px;border-radius:16px}.studio-canvas-wrap{width:min(100%,230px)}.studio-canvas-wrap.landscape{width:100%}.studio-credit{padding-bottom:30px}}
+      .vs-shell{min-height:100dvh;background:radial-gradient(ellipse at 78% 2%,rgba(151,19,53,.2),transparent 35%),#08090d;color:#f7f1f4;font-family:Inter,system-ui,sans-serif}.vs-top{height:68px;border-bottom:1px solid #29222a;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,5vw,68px)}.vs-brand{display:flex;gap:10px;align-items:center;text-decoration:none;color:#fff;font-weight:900;letter-spacing:2px}.vs-brand small{font-size:9px;color:#f05b7a}.vs-mark{width:30px;height:30px;border:1px solid #e84a6c;color:#ff7892;border-radius:9px;display:grid;place-items:center;box-shadow:0 0 17px #8e1a39;font-size:19px}.vs-top-right{font-size:9px;letter-spacing:2px;color:#b8aab2}.vs-live-dot{display:inline-block;width:6px;height:6px;background:#ff526f;border-radius:50%;box-shadow:0 0 9px #ff526f;margin-right:8px}.vs-version{border:1px solid #613043;border-radius:5px;padding:4px 6px;color:#ff8ba1;margin-left:8px}.vs-wrap{max-width:1180px;margin:auto;padding:44px 22px 20px}.vs-eyebrow{font-size:10px;letter-spacing:2.4px;color:#fa7892;font-weight:800}.vs-hero h1{font-size:clamp(43px,6vw,68px);line-height:.99;letter-spacing:-3px;margin:15px 0}.vs-hero h1 em{font-style:normal;color:#ff5575}.vs-hero>p{max-width:590px;color:#a99da5;font-size:14px;line-height:1.7;margin-bottom:30px}.vs-grid{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:18px;align-items:start}.vs-panel,.vs-output{border:1px solid #352630;background:linear-gradient(145deg,rgba(25,17,24,.97),rgba(12,13,19,.98));border-radius:19px;padding:21px;min-width:0;box-shadow:0 18px 55px #0005}.vs-panel-title,.vs-output-head{display:flex;justify-content:space-between;align-items:center;color:#c5b4bd;font-size:10px;letter-spacing:2px;font-weight:800;margin-bottom:22px}.vs-panel-title b{color:#ff6883;font-size:18px}.vs-form label{display:block;color:#b7aab2;font-size:9px;letter-spacing:1.6px;font-weight:800;margin:18px 0 9px}.vs-form textarea{width:100%;min-height:128px;resize:vertical;background:#0b0c12;border:1px solid #4a303b;border-radius:11px;padding:13px;color:#fff;font:13px/1.6 system-ui;outline:none}.vs-form textarea:focus{border-color:#e34a6c}.vs-counter{text-align:right;color:#82757e;font-size:9px;margin-top:5px}.vs-styles{display:flex;flex-wrap:wrap;gap:7px}.vs-styles button,.vs-choice button{border:1px solid #3e303a;background:#111119;color:#c9bdc4;border-radius:9px;padding:9px 11px;font-size:11px}.vs-styles button.active,.vs-choice button.active{border-color:#ed5273;color:#ff91a5;background:#5b172b55}.vs-choice{display:flex;gap:8px}.vs-choice button{flex:1;text-align:left}.vs-choice b,.vs-choice small{display:block}.vs-choice small{font-size:9px;color:#92848e;margin-top:4px}.vs-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vs-two select{width:100%;background:#111119;color:#eee;border:1px solid #44313b;border-radius:9px;padding:11px;font-size:12px}.vs-generate{width:100%;margin-top:22px;border:0;border-radius:11px;padding:15px;background:linear-gradient(110deg,#fa466a,#a91541);color:#fff;font-weight:900;box-shadow:0 9px 25px #bd174033}.vs-generate:disabled{opacity:.6}.vs-disclaimer{font-size:10px;line-height:1.6;color:#8e818a;margin-top:13px}.vs-error{margin-top:12px;padding:10px;border:1px solid #813349;background:#3a1221;border-radius:9px;color:#ff9caf;font-size:12px}.vs-output{min-height:560px}.vs-status{font-size:9px;color:#ff8ba1;border:1px solid #673046;border-radius:20px;padding:6px 9px}.vs-empty,.vs-loading{min-height:470px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}.vs-orbit{width:105px;height:105px;border:1px solid #773249;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 45px #b61e4933,inset 0 0 30px #b61e4922;margin-bottom:20px}.vs-orbit span{font-size:34px;color:#ff6b87;text-shadow:0 0 20px #ff4368}.vs-empty h2,.vs-loading h2{font-size:19px;margin:0 0 8px}.vs-empty p,.vs-loading p{font-size:12px;color:#938690;max-width:290px;line-height:1.6}.vs-empty-tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:16px}.vs-empty-tags span{font-size:8px;letter-spacing:1px;color:#d17b8e;border:1px solid #55303d;border-radius:20px;padding:6px 8px}.vs-spinner,.vs-loader{display:inline-block;width:14px;height:14px;border:2px solid #ffffff55;border-top-color:white;border-radius:50%;animation:spin .8s linear infinite}.vs-loader{width:40px;height:40px;border:3px solid #512535;border-top-color:#ff5575;margin-bottom:22px}@keyframes spin{to{transform:rotate(360deg)}}.vs-result-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:18px}.vs-result-title h2{font-size:21px;margin:7px 0}.vs-result-title button{background:#28151f;border:1px solid #874057;border-radius:8px;padding:9px;color:#ff9caf;font-size:10px;white-space:nowrap}.vs-hook,.vs-narration{padding:13px;background:#25141e;border:1px solid #593044;border-radius:10px;margin-bottom:13px}.vs-hook small,.vs-narration small{font-size:9px;letter-spacing:1.5px;color:#ff829a}.vs-hook p,.vs-narration p{font-size:12px;line-height:1.6;color:#f1e2e8;margin:8px 0 0}.vs-scene{display:flex;gap:13px;border-bottom:1px solid #332630;padding:15px 0}.vs-scene-num{font-size:17px;font-weight:900;color:#ff7892;min-width:34px}.vs-scene-num small{display:block;font-size:9px;color:#9d8994;font-weight:500;margin-top:3px}.vs-scene-body{min-width:0}.vs-scene h3{font-size:13px;margin:1px 0 6px}.vs-scene p{font-size:11px;line-height:1.6;color:#c1b4bc;margin:0 0 7px}.vs-scene-body div{font-size:10px;color:#a99aa3;line-height:1.6;margin-top:4px}.vs-scene-body b{font-size:8px;letter-spacing:1px;color:#ff8ca2;margin-right:5px}.vs-next-step{margin-top:16px;padding:12px;background:#15131a;border-radius:9px;color:#ff8ca2;font-size:9px;letter-spacing:1px}.vs-next-step span{display:block;color:#9e929a;letter-spacing:0;font-size:10px;margin-top:6px}.vs-footer{display:flex;justify-content:space-between;color:#8e818a;font-size:10px;padding:27px 2px}.vs-footer b{color:#ff8ba1}.vs-footer span{letter-spacing:1.5px;font-size:8px}@media(max-width:800px){.vs-wrap{padding:32px 14px 15px}.vs-grid{grid-template-columns:1fr}.vs-hero h1{font-size:48px}.vs-output{min-height:400px}.vs-empty,.vs-loading{min-height:320px}.vs-panel,.vs-output{padding:16px}.vs-footer{gap:8px;flex-wrap:wrap}.vs-top-right{font-size:8px;letter-spacing:1px}}@media(max-width:390px){.vs-two{grid-template-columns:1fr}.vs-styles button{font-size:10px;padding:8px}}
     `}</style>
   </main>;
 }

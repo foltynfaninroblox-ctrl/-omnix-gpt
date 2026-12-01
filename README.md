@@ -5,7 +5,8 @@ A responsive AI chat workspace powered by the Claude API. Built with Next.js 14,
 ## Included
 
 - Dark, crimson-accented responsive chat interface
-- AI modes: General, Coding, Research, Creative, Math, and Roblox
+- AI modes: General, Coding, Research, Creative, Math, Roblox, and Debugger
+- Built-in specialist plugins, including Stickman Director for animated story scripts, storyboards, narration, captions, and video-generation prompts
 - Server-side Claude Messages API integration
 - API key kept on the server; never exposed to browser JavaScript
 - Local recent-chat titles (stored in the browser)
@@ -55,6 +56,10 @@ Do not commit `.env.local`, paste API keys into frontend files, or share screens
 ## API
 
 The frontend sends recent conversation messages to `POST /api/chat`. The server route calls the Anthropic Messages API at `https://api.anthropic.com/v1/messages` with the secret key from the server environment and returns the assistant text.
+
+## Stickman Director plugin
+
+Select **Plugins → Stickman Director** to create stick-figure stories and video plans. OMNIX first prepares a storyboard for approval, then creates scene-by-scene prompts, narration, captions, sound direction, and an editing order. The plugin does not render or export video by itself; an external video-generation tool is required for that final step.
 
 ## Current scope
 

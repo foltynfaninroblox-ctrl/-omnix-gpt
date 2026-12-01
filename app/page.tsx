@@ -3,7 +3,8 @@
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import MarkdownMessage from "./components/MarkdownMessage";
 
-type Message = { role: "user" | "assistant"; content: string; displayContent?: string };\ntype TextAttachment = { name: string; content: string };
+type Message = { role: "user" | "assistant"; content: string; displayContent?: string };
+type TextAttachment = { name: string; content: string };
 const modes = ["General", "Coding", "Roblox", "Debugger", "Research", "Creative", "Math"];
 
 const starters = [
@@ -18,7 +19,9 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [mode, setMode] = useState("General");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");\n  const [attachments, setAttachments] = useState<TextAttachment[]>([]);\n  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState("");
+  const [attachments, setAttachments] = useState<TextAttachment[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [history, setHistory] = useState<string[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -38,15 +41,19 @@ export default function Home() {
     setMessages([]);
     setError("");
     setInput("");
+    setAttachments([]);
     inputRef.current?.focus();
   }
 
   async function sendMessage(text = input) {
     const value = text.trim();
-    if (!value || loading) return;
-    const nextMessages: Message[] = [...messages, { role: "user", content: value }];
+    if ((!value && attachments.length === 0) || loading) return;
+    const fileContext = attachments.map((file) => `\n\n--- ATTACHED FILE: ${file.name} ---\n${file.content}\n--- END FILE ---`).join("");
+    const displayContent = attachments.length ? `${value}\n\nAttached: ${attachments.map((file) => file.name).join(", ")}` : value;
+    const nextMessages: Message[] = [...messages, { role: "user", content: value + fileContext, displayContent }];
     setMessages(nextMessages);
     setInput("");
+    setAttachments([]);
     setError("");
     setLoading(true);
 
@@ -74,7 +81,22 @@ export default function Home() {
     }
   }
 
-  async function onFilesSelected(event: React.ChangeEvent<HTMLInputElement>) {\n    const chosen = Array.from(event.target.files || []);\n    event.target.value = "";\n    if (!chosen.length) return;\n    const allowed = /\\.(txt|md|js|jsx|ts|tsx|py|lua|luau|json|css|html|htm|csv|xml|yaml|yml|log|sql|sh)$/i;\n    const next: TextAttachment[] = [];\n    for (const file of chosen.slice(0, 3 - attachments.length)) {\n      if (!allowed.test(file.name)) { setError(`${file.name}: unsupported file type. Use text/code files such as .lua, .js, .ts, .py, .json, .md or .txt.`); continue; }\n      if (file.size > 100 * 1024) { setError(`${file.name}: file is over the 100 KB limit.`); continue; }\n      try { next.push({ name: file.name, content: await file.text() }); }\n      catch { setError(`Could not read ${file.name}.`); }\n    }\n    setAttachments((old) => [...old, ...next].slice(0, 3));\n  }\n\n  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onFilesSelected(event: React.ChangeEvent<HTMLInputElement>) {
+    const chosen = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (!chosen.length) return;
+    const allowed = /\\.(txt|md|js|jsx|ts|tsx|py|lua|luau|json|css|html|htm|csv|xml|yaml|yml|log|sql|sh)$/i;
+    const next: TextAttachment[] = [];
+    for (const file of chosen.slice(0, 3 - attachments.length)) {
+      if (!allowed.test(file.name)) { setError(`${file.name}: unsupported file type. Use text/code files such as .lua, .js, .ts, .py, .json, .md or .txt.`); continue; }
+      if (file.size > 100 * 1024) { setError(`${file.name}: file is over the 100 KB limit.`); continue; }
+      try { next.push({ name: file.name, content: await file.text() }); }
+      catch { setError(`Could not read ${file.name}.`); }
+    }
+    setAttachments((old) => [...old, ...next].slice(0, 3));
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void sendMessage();
   }
@@ -151,6 +173,7 @@ export default function Home() {
         <div className="composer-area">
           <div className="mode-row"><span className="mode-caption">MODE</span>{modes.map((item) => <button key={item} className={`mode-chip ${mode === item ? "selected" : ""}`} onClick={() => setMode(item)}>{item}</button>)}</div>
           <form className="composer" onSubmit={onSubmit}>
+            {attachments.length > 0 && <div className="attachment-list">{attachments.map((file, index) => <span className="attachment-chip" key={file.name + index}>▤ {file.name}<button type="button" aria-label={`Remove ${file.name}`} onClick={() => setAttachments((old) => old.filter((_, i) => i !== index))}>×</button></span>)}</div>}
             <textarea ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={onKeyDown} placeholder="Message OMNIX GPT…" rows={1} maxLength={12000} aria-label="Message OMNIX GPT" />
             <div className="composer-footer"><div className="composer-tools"><button className="attach-button" type="button" onClick={() => fileInputRef.current?.click()}>＋ Attach</button><input ref={fileInputRef} className="file-input" type="file" multiple accept=".txt,.md,.js,.jsx,.ts,.tsx,.py,.lua,.luau,.json,.css,.html,.htm,.csv,.xml,.yaml,.yml,.log,.sql,.sh" onChange={onFilesSelected} /><span>↵ Enter to send · Shift + Enter for a new line</span></div><button className="send-button" type="submit" disabled={(!input.trim() && attachments.length === 0) || loading} aria-label="Send message">↑</button></div>
           </form>

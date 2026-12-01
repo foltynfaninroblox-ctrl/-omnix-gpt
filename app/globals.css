@@ -131,7 +131,6 @@ button{cursor:pointer}
 
 
 /* OMNIX reference-inspired crimson portal landing page */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
 :root{--red:#f13b59;--red2:#ff6d82}
 html,body{font-family:'DM Sans',Inter,ui-sans-serif,system-ui,sans-serif}
 .brand-name,.mobile-brand,.welcome h1{font-family:'Playfair Display',Georgia,serif}

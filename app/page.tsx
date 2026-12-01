@@ -3,12 +3,12 @@
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 
 type Message = { role: "user" | "assistant"; content: string };
-const modes = ["General", "Coding", "Research", "Creative", "Math", "Roblox"];
+const modes = ["General", "Coding", "Roblox", "Debugger", "Research", "Creative", "Math"];
 
 const starters = [
   { icon: "⌘", title: "Build something", prompt: "Help me plan and build a useful web app." },
   { icon: "⌁", title: "Write code", prompt: "Write a clean, well-documented TypeScript example for " },
-  { icon: "◎", title: "Explore an idea", prompt: "Help me research and understand " },
+  { icon: "◎", title: "Debug an issue", prompt: "Help me debug this issue. Here is the error and relevant code: " },
   { icon: "✳", title: "Create something", prompt: "Help me brainstorm a creative idea for " }
 ];
 
@@ -112,7 +112,7 @@ export default function Home() {
       <section className="main-panel">
         <header className="topbar">
           <div className="mobile-brand"><span className="brand-mark small">O<span>.</span></span> OMNIX GPT</div>
-          <div className="top-status"><span className="status-dot" /> DEEPSEEK INTELLIGENCE</div>
+          <div className="top-status"><span className="status-dot" /> GROQ INTELLIGENCE</div>
           <button className="top-new" onClick={newChat}>＋ <span>New chat</span></button>
         </header>
 

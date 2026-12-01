@@ -22,13 +22,13 @@ export async function POST(request: NextRequest) {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
-        model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+        model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
         temperature: 0.65,
-        max_tokens: 5000,
+        max_tokens: 2800,
         response_format: { type: "json_object" },
         messages: [
-          { role: "system", content: "You are OMNIX, a professional general-purpose AI video director. Turn any user idea into an original production-ready storyboard. Return ONLY valid JSON with keys title, hook, narration, scenes. scenes must be an array of 6 to 12 objects. Each scene object: {number, seconds, location, action, camera, caption, narration, mood, sound}. Keep characters, wardrobe, environment and visual style consistent across scenes. Make each scene visually specific and filmable, with clear subject movement, camera framing and lighting. Captions are short readable phrases. Narration must match the selected language. Do not claim that a rendered video file has been created." },
-          { role: "user", content: `Create a ${duration}-second ${format} video storyboard in ${language}, visual style: ${style}. User's video idea: ${prompt}. Divide the runtime across 6-12 scenes. Include a compelling opening, coherent progression and satisfying ending. Return JSON only.` }
+          { role: "system", content: "You are OMNIX, a professional general-purpose AI video director. Turn any user idea into an original production-ready storyboard. Return ONLY valid JSON with keys title, hook, narration, scenes. scenes must be an array of 5 to 8 objects. Each scene object: {number, seconds, location, action, camera, caption, narration, mood, sound}. Keep characters, wardrobe, environment and visual style consistent across scenes. Make each scene visually specific and filmable, with clear subject movement, camera framing and lighting. Captions are short readable phrases. Narration must match the selected language. Do not claim that a rendered video file has been created." },
+          { role: "user", content: `Create a ${duration}-second ${format} video storyboard in ${language}, visual style: ${style}. User's video idea: ${prompt}. Divide the runtime across 5-8 scenes. Include a compelling opening, coherent progression and satisfying ending. Return JSON only.` }
         ]
       }),
       signal: controller.signal,

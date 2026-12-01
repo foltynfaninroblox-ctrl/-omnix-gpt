@@ -8,11 +8,11 @@ const siteUrl = "https://omnix-gpt.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "OMNIX GPT | AI Assistant for Coding, Roblox & Research",
+    default: "OMNIX GPT – Official AI Assistant",
     template: "%s | OMNIX GPT"
   },
   description:
-    "Meet OMNIX GPT, an AI assistant for everyday questions, coding help, Roblox and Luau scripting, debugging, research, writing, and creative ideas.",
+    "OMNIX GPT is Ivan James Espino’s AI assistant for coding, Roblox and Luau scripting, debugging, research, writing, and everyday questions. Try the AI workspace online.",
   applicationName: "OMNIX GPT",
   keywords: [
     "OMNIX GPT",
@@ -42,9 +42,9 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: "OMNIX GPT",
-    title: "OMNIX GPT | AI Assistant for Coding, Roblox & Research",
+    title: "OMNIX GPT – Official AI Assistant",
     description:
-      "Chat with OMNIX GPT for coding help, Roblox and Luau scripting, debugging, research, writing, and creative ideas.",
+      "Visit the official OMNIX GPT AI assistant by Ivan James Espino for coding help, Roblox and Luau scripting, debugging, research, writing, and everyday questions.",
     images: [
       {
         url: "/omnix-core.svg",
@@ -55,9 +55,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "OMNIX GPT | AI Assistant for Coding, Roblox & Research",
+    title: "OMNIX GPT – Official AI Assistant",
     description:
-      "An AI assistant for coding, Roblox and Luau scripting, debugging, research, writing, and everyday questions.",
+      "The official OMNIX GPT AI assistant for coding, Roblox scripting, research, writing, and everyday questions.",
     images: ["/omnix-core.svg"]
   },
   robots: {
@@ -84,27 +84,40 @@ export const viewport: Viewport = {
 
 const structuredData = {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "OMNIX GPT",
-  alternateName: "OMNIX AI",
-  applicationCategory: "ProductivityApplication",
-  operatingSystem: "Web",
-  url: siteUrl,
-  description:
-    "OMNIX GPT is an AI assistant for everyday questions, coding help, Roblox and Luau scripting, debugging, research, writing, and creative ideas.",
-  featureList: [
-    "AI chat assistant",
-    "Coding help and code explanations",
-    "Roblox and Luau scripting assistance",
-    "Code debugging",
-    "Research and writing assistance",
-    "Conversation history",
-    "Text file attachments"
-  ],
-  author: {
-    "@type": "Person",
-    name: "Ivan James Espino"
-  }
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      name: "OMNIX GPT",
+      alternateName: "OMNIX GPT AI Assistant",
+      url: siteUrl,
+      inLanguage: "en"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${siteUrl}/#app`,
+      name: "OMNIX GPT",
+      alternateName: "OMNIX GPT AI Assistant",
+      applicationCategory: "ProductivityApplication",
+      operatingSystem: "Web",
+      url: siteUrl,
+      description: "OMNIX GPT is an AI assistant for coding, Roblox and Luau scripting, debugging, research, writing, and everyday questions.",
+      featureList: [
+        "AI chat assistant",
+        "Coding help and code explanations",
+        "Roblox and Luau scripting assistance",
+        "Code debugging",
+        "Research and writing assistance",
+        "Conversation history",
+        "Text file attachments"
+      ],
+      author: {
+        "@type": "Person",
+        name: "Ivan James Espino"
+      },
+      isPartOf: { "@id": `${siteUrl}/#website` }
+    }
+  ]
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

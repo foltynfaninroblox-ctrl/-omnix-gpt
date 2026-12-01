@@ -1,12 +1,12 @@
 # OMNIX GPT
 
-A responsive AI chat workspace powered by the DeepSeek API. Built with Next.js 14, React, TypeScript, and Tailwind CSS.
+A responsive AI chat workspace powered by the Claude API. Built with Next.js 14, React, TypeScript, and Tailwind CSS.
 
 ## Included
 
 - Dark, crimson-accented responsive chat interface
 - AI modes: General, Coding, Research, Creative, Math, and Roblox
-- Server-side DeepSeek Chat Completions integration
+- Server-side Claude Messages API integration
 - API key kept on the server; never exposed to browser JavaScript
 - Local recent-chat titles (stored in the browser)
 - Loading, retry, and provider-error states
@@ -16,7 +16,7 @@ A responsive AI chat workspace powered by the DeepSeek API. Built with Next.js 1
 ## Requirements
 
 - Node.js 20 or newer
-- A DeepSeek API key
+- An Anthropic API key with API billing/credits enabled
 
 ## Run locally
 
@@ -31,8 +31,8 @@ A responsive AI chat workspace powered by the DeepSeek API. Built with Next.js 1
 4. Set your real key in `.env.local`:
 
    ```env
-   DEEPSEEK_API_KEY=your_real_key_here
-   DEEPSEEK_MODEL=deepseek-chat
+   ANTHROPIC_API_KEY=your_real_key_here
+   ANTHROPIC_MODEL=claude-sonnet-5-5
    ```
 
 5. Start the development server:
@@ -46,15 +46,15 @@ A responsive AI chat workspace powered by the DeepSeek API. Built with Next.js 1
 ## Deploy to Vercel
 
 1. Import this GitHub repository into Vercel.
-2. Add `DEEPSEEK_API_KEY` under Project Settings → Environment Variables.
-3. Optionally add `DEEPSEEK_MODEL` (defaults to `deepseek-chat`).
+2. Add `ANTHROPIC_API_KEY` under Project Settings → Environment Variables.
+3. Optionally add `ANTHROPIC_MODEL` (defaults to `claude-sonnet-5-5`).
 4. Deploy or redeploy the project.
 
 Do not commit `.env.local`, paste API keys into frontend files, or share screenshots containing secrets. The `.env.example` file is only a placeholder.
 
 ## API
 
-The frontend sends recent conversation messages to `POST /api/chat`. The server route calls `https://api.deepseek.com/chat/completions` with the secret key from the server environment and returns the assistant reply.
+The frontend sends recent conversation messages to `POST /api/chat`. The server route calls the Anthropic Messages API at `https://api.anthropic.com/v1/messages` with the secret key from the server environment and returns the assistant text.
 
 ## Current scope
 

@@ -1,0 +1,19 @@
+name: OMNIX CI
+on:
+  pull_request:
+  push:
+    branches: [main, feature/omnix-agent-capabilities, feature/omnix-autonomous-agent]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Type-check and production build
+        run: npx tsc --noEmit && npm run build

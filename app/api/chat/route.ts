@@ -17,10 +17,10 @@ const modeInstructions: Record<string, string> = {
 };
 
 export async function POST(request: NextRequest) {
-  const apiKey = process.env.DEEPSEEK_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return NextResponse.json(
-      { error: "DeepSeek is not configured yet. Add DEEPSEEK_API_KEY to your server environment variables." },
+      { error: "Gemini is not configured yet. Add GEMINI_API_KEY to your Vercel server environment variables." },
       { status: 503 }
     );
   }
@@ -47,7 +47,10 @@ export async function POST(request: NextRequest) {
     ) {
       return null;
     }
-    return { role: message.role, content: message.content.slice(0, 12000) };
+    return {
+      role: message.role === "assistant" ? "model" : "user",
+      parts: [{ text: message.content.slice(0, 12000) }]
+    };
   });
 
   if (cleanMessages.some((message) => message === null)) {
@@ -62,54 +65,68 @@ export async function POST(request: NextRequest) {
   const timeout = setTimeout(() => controller.abort(), 55000);
 
   try {
-    const upstream = await fetch("https://api.deepseek.com/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model: process.env.DEEPSEEK_MODEL || "deepseek-flash",
-        max_tokens: 4096,
-        messages: [
-          {
-            role: "system",
-            content: `You are OMNIX GPT, an intelligent AI assistant. Current mode: ${mode}. ${modeInstructions[mode]} Be respectful, useful, and concise unless detail is requested.`
+    const model = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+    const upstream = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{
+              text: `You are OMNIX GPT, an intelligent AI assistant. Current mode: ${mode}. ${modeInstructions[mode]} Be respectful, useful, and concise unless detail is requested.`
+            }]
           },
-          ...cleanMessages
-        ]
-      }),
-      signal: controller.signal,
-      cache: "no-store"
-    });
+          contents: cleanMessages,
+          generationConfig: {
+            maxOutputTokens: 4096,
+            temperature: 0.7
+          }
+        }),
+        signal: controller.signal,
+        cache: "no-store"
+      }
+    );
 
     const data = await upstream.json().catch(() => null);
 
     if (!upstream.ok) {
       const providerMessage =
-        typeof data?.error?.message === "string" ? data.error.message : "The DeepSeek API rejected the request.";
-      console.error("DeepSeek API error:", upstream.status, providerMessage);
-      const status = upstream.status === 429 ? 429 : upstream.status === 401 ? 401 : 502;
+        typeof data?.error?.message === "string"
+          ? data.error.message
+          : "The Gemini API rejected the request.";
+      console.error("Gemini API error:", upstream.status, providerMessage);
+      const status = upstream.status === 429 ? 429 : upstream.status === 400 ? 400 : upstream.status === 401 || upstream.status === 403 ? 401 : 502;
       return NextResponse.json(
         {
-          error: upstream.status === 401
-            ? "DeepSeek API key was rejected. Check DEEPSEEK_API_KEY in your server environment variables."
+          error: status === 401
+            ? "Gemini API key was rejected or does not have access. Check GEMINI_API_KEY in Vercel."
             : providerMessage
         },
         { status }
       );
     }
 
-    const reply = data?.choices?.[0]?.message?.content;
-    if (typeof reply !== "string" || !reply.trim()) {
-      return NextResponse.json({ error: "DeepSeek returned an empty response. Please try again." }, { status: 502 });
+    const parts = data?.candidates?.[0]?.content?.parts;
+    const reply = Array.isArray(parts)
+      ? parts.map((part: { text?: string }) => typeof part.text === "string" ? part.text : "").join("")
+      : "";
+
+    if (!reply.trim()) {
+      return NextResponse.json(
+        { error: "Gemini returned an empty response. Please try again." },
+        { status: 502 }
+      );
     }
 
     return NextResponse.json({ reply });
   } catch (error) {
     const message = error instanceof Error && error.name === "AbortError"
-      ? "DeepSeek took too long to respond. Please try again."
-      : "Could not connect to DeepSeek. Check your deployment and try again.";
+      ? "Gemini took too long to respond. Please try again."
+      : "Could not connect to Gemini. Check your deployment and try again.";
     return NextResponse.json({ error: message }, { status: 504 });
   } finally {
     clearTimeout(timeout);

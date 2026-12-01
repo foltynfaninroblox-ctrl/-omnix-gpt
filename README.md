@@ -64,3 +64,18 @@ Select **Plugins → Stickman Director** to create stick-figure stories and vide
 ## Current scope
 
 This is the initial working chat foundation. Conversation titles are saved locally in the current browser; full account login, cloud-synced conversation history, file uploads, and a database are not included yet.
+
+## Autonomous agent tools
+
+The chat tool loop can use:
+- **Web search:** public DuckDuckGo HTML search results with URLs.
+- **Webpage reading:** public HTTPS text/HTML pages, with private-network and redirect checks.
+- **Code execution/debugging:** JavaScript and Python snippets sent to the external Piston isolated execution service. Do not submit secrets or private data; execution depends on that third-party service being available.
+- **Workspace files:** create, edit, list and download up to 30 text files (50 KB each) in the browser's local OMNIX workspace. Files are persisted in that browser's local storage, not written to the server or synced across devices.
+- **Task resumption:** the latest in-progress request is saved in browser local storage and can be resumed after a reload in the same browser.
+
+### Safety and validation limits
+
+Web access is restricted to public HTTPS webpages. Code execution is limited to JavaScript and Python through Piston; it is not a shell or full operating-system terminal. The workspace is a browser-side virtual workspace, not arbitrary server file access. Never send API keys, passwords, personal data or other secrets to web pages or the code sandbox. The agent must report sandbox or provider failures honestly.
+
+GitHub Actions runs TypeScript validation and a Next.js production build for pull requests and pushes to the configured branches. A green workflow is required before merging; this change has not been runtime-tested in this editing session.

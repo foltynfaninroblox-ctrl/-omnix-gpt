@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
+import { ChangeEvent, FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import MarkdownMessage from "./components/MarkdownMessage";
 
 type Message = { role: "user" | "assistant"; content: string; displayContent?: string };
@@ -67,7 +67,8 @@ export default function Home() {
       if (!response.ok) throw new Error(data.error || "Something went wrong.");
       const updated = [...nextMessages, { role: "assistant" as const, content: data.reply }];
       setMessages(updated);
-      const title = value.length > 42 ? value.slice(0, 42) + "…" : value;
+      const historyTitle = value || (attachments.length ? `Analyze ${attachments.map((file) => file.name).join(", ")}` : "New chat");
+      const title = historyTitle.length > 42 ? historyTitle.slice(0, 42) + "…" : historyTitle;
       setHistory((old) => {
         const next = [title, ...old.filter((item) => item !== title)].slice(0, 12);
         try { localStorage.setItem("omnix-history", JSON.stringify(next)); } catch { /* Storage is optional. */ }
@@ -81,7 +82,7 @@ export default function Home() {
     }
   }
 
-  async function onFilesSelected(event: React.ChangeEvent<HTMLInputElement>) {
+  async function onFilesSelected(event: ChangeEvent<HTMLInputElement>) {
     const chosen = Array.from(event.target.files || []);
     event.target.value = "";
     if (!chosen.length) return;
@@ -89,7 +90,7 @@ export default function Home() {
     const next: TextAttachment[] = [];
     for (const file of chosen.slice(0, 3 - attachments.length)) {
       if (!allowed.test(file.name)) { setError(`${file.name}: unsupported file type. Use text/code files such as .lua, .js, .ts, .py, .json, .md or .txt.`); continue; }
-      if (file.size > 100 * 1024) { setError(`${file.name}: file is over the 100 KB limit.`); continue; }
+      if (file.size > 8 * 1024) { setError(`${file.name}: file is over the 8 KB limit.`); continue; }
       try { next.push({ name: file.name, content: await file.text() }); }
       catch { setError(`Could not read ${file.name}.`); }
     }

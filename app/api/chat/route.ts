@@ -17,10 +17,10 @@ const modeInstructions: Record<string, string> = {
 };
 
 export async function POST(request: NextRequest) {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const apiKey = process.env.DEEPSEEK_API_KEY;
   if (!apiKey) {
     return NextResponse.json(
-      { error: "Claude is not configured yet. Add ANTHROPIC_API_KEY to your server environment variables." },
+      { error: "DeepSeek is not configured yet. Add DEEPSEEK_API_KEY to your server environment variables." },
       { status: 503 }
     );
   }
@@ -62,18 +62,22 @@ export async function POST(request: NextRequest) {
   const timeout = setTimeout(() => controller.abort(), 55000);
 
   try {
-    const upstream = await fetch("https://api.anthropic.com/v1/messages", {
+    const upstream = await fetch("https://api.deepseek.com/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01"
+        "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
+        model: process.env.DEEPSEEK_MODEL || "deepseek-flash",
         max_tokens: 4096,
-        system: `You are OMNIX GPT, an intelligent AI assistant. Current mode: ${mode}. ${modeInstructions[mode]} Be respectful, useful, and concise unless detail is requested.`,
-        messages: cleanMessages
+        messages: [
+          {
+            role: "system",
+            content: `You are OMNIX GPT, an intelligent AI assistant. Current mode: ${mode}. ${modeInstructions[mode]} Be respectful, useful, and concise unless detail is requested.`
+          },
+          ...cleanMessages
+        ]
       }),
       signal: controller.signal,
       cache: "no-store"
@@ -83,31 +87,29 @@ export async function POST(request: NextRequest) {
 
     if (!upstream.ok) {
       const providerMessage =
-        typeof data?.error?.message === "string" ? data.error.message : "The Claude API rejected the request.";
-      console.error("Claude API error:", upstream.status, providerMessage);
+        typeof data?.error?.message === "string" ? data.error.message : "The DeepSeek API rejected the request.";
+      console.error("DeepSeek API error:", upstream.status, providerMessage);
       const status = upstream.status === 429 ? 429 : upstream.status === 401 ? 401 : 502;
       return NextResponse.json(
-        { error: upstream.status === 401 ? "Claude API key was rejected. Check your server environment variable." : providerMessage },
+        {
+          error: upstream.status === 401
+            ? "DeepSeek API key was rejected. Check DEEPSEEK_API_KEY in your server environment variables."
+            : providerMessage
+        },
         { status }
       );
     }
 
-    const reply = Array.isArray(data?.content)
-      ? data.content
-          .filter((block: { type?: string; text?: string }) => block?.type === "text" && typeof block.text === "string")
-          .map((block: { text: string }) => block.text)
-          .join("")
-      : "";
-
-    if (!reply.trim()) {
-      return NextResponse.json({ error: "Claude returned an empty response. Please try again." }, { status: 502 });
+    const reply = data?.choices?.[0]?.message?.content;
+    if (typeof reply !== "string" || !reply.trim()) {
+      return NextResponse.json({ error: "DeepSeek returned an empty response. Please try again." }, { status: 502 });
     }
 
     return NextResponse.json({ reply });
   } catch (error) {
     const message = error instanceof Error && error.name === "AbortError"
-      ? "Claude took too long to respond. Please try again."
-      : "Could not connect to Claude. Check your deployment and try again.";
+      ? "DeepSeek took too long to respond. Please try again."
+      : "Could not connect to DeepSeek. Check your deployment and try again.";
     return NextResponse.json({ error: message }, { status: 504 });
   } finally {
     clearTimeout(timeout);

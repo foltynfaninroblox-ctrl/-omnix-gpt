@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./typography.css";
 import "./mobile-layout-fix.css";
 import "./composer-mobile-fix.css";
 

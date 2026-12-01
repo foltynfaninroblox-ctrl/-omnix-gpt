@@ -1,0 +1,95 @@
+/* Keep the mobile composer compact even while the textarea is focused.
+   Longer messages may grow the text area slightly, without creating a tall panel. */
+@media (max-width: 760px) {
+  .composer-is-expanded .composer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    min-height: 68px;
+    padding: 7px 9px 7px 10px;
+    border-radius: 38px;
+  }
+
+  .composer-is-expanded .composer textarea {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    min-height: 40px;
+    max-height: 72px;
+    padding: 9px 2px;
+    padding-right: 2px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .composer-is-expanded .composer-footer {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    padding: 0;
+    gap: 5px;
+  }
+
+  .composer-is-expanded .composer-tools {
+    display: contents;
+  }
+
+  .composer-is-expanded .attach-button {
+    display: grid;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .composer-is-expanded .attach-label,
+  .composer-is-expanded .auto-label,
+  .composer-is-expanded .keyboard-hint {
+    display: none;
+  }
+
+  .composer-is-expanded .composer-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .composer-is-expanded .mic-button {
+    width: 38px;
+    height: 42px;
+    flex: 0 0 38px;
+  }
+
+  .composer-is-expanded .send-button {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+  }
+
+  .composer-is-expanded .composer-collapse {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .composer-is-expanded .composer {
+    gap: 3px;
+    padding-left: 8px;
+    padding-right: 7px;
+  }
+
+  .composer-is-expanded .attach-button {
+    flex-basis: 32px;
+    width: 32px;
+  }
+
+  .composer-is-expanded .mic-button {
+    flex-basis: 34px;
+    width: 34px;
+  }
+}

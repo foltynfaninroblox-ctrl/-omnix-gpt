@@ -171,6 +171,7 @@ export default function Home() {
         <button className="new-chat" onClick={newChat}><span>＋</span> New chat</button>
         <div className="side-label">WORKSPACE</div>
         <button className="side-link active" onClick={newChat}><span>▤</span> AI Chat</button>
+        <a className="side-link" href="/studio" style={{textDecoration:"none"}}><span>◉</span> Stickman Studio <span style={{marginLeft:"auto",fontSize:9}}>NEW</span></a>
         <div className="side-label history-label">RECENT</div>
         <div className="history-list">
           {sessions.length ? sessions.map((session) => (
@@ -197,6 +198,7 @@ export default function Home() {
           </button>
           {menuOpen && <div className="mobile-menu">
             <button onClick={newChat}>＋ New chat</button>
+            <a href="/studio" style={{display:"block",padding:"12px",borderRadius:9,color:"#ff8296",textDecoration:"none",fontSize:13}}>◉ Stickman Studio ↗</a>
             <div className="mobile-menu-label">WORKSPACE</div>
             <button type="button" className="mobile-plugin-menu-trigger" onClick={() => setPluginsOpen((open) => !open)} aria-expanded={pluginsOpen}>
               <span>✣</span> Plugins <small>{activePlugin === "none" ? "Browse library" : "1 active"}</small>

@@ -319,7 +319,7 @@ export default function Home() {
               <div className="eyebrow"><span className="eyebrow-line" /> YOUR AI WORKSPACE <span className="eyebrow-line" /></div>
               <div className="orb-wrap"><div className="orb"><div className="orb-core" /></div></div>
               <h1>OMNIX <span>GPT</span></h1>
-              <p className="welcome-copy"><strong>Think bigger. Build beyond.</strong><br />Your AI assistant for coding, Roblox and Luau scripting, debugging, research, writing, and everyday questions.</p>
+              <p className="welcome-copy"><strong>Think bigger. Build beyond.</strong><br />OMNIX GPT is your advanced AI assistant for coding, Roblox and Luau scripting, debugging, research, creative projects, writing, and everyday questions.</p>
               <div className="starter-grid">
                 {starters.map((starter) => (
                   <button className="starter-card" key={starter.title} onClick={() => { setInput(starter.prompt); setComposerExpanded(true); inputRef.current?.focus(); }}>

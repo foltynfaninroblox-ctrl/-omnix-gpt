@@ -101,10 +101,6 @@ export default function Home() {
     } catch {}
   }, []);
 
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, loading]);
-
   // Keep the textarea sized to its content, but reset it when the composer
   // returns to its compact state (including after the mobile keyboard closes).
   useEffect(() => {
@@ -173,13 +169,15 @@ export default function Home() {
     setMenuOpen(false);
   }
 
-  async function sendMessage(text?: string) {
+  async function sendMessage(text?: string, retryLast = false) {
     const value = (text ?? input).trim();
-    if ((!value && attachments.length === 0) || loading) return;
+    if ((!retryLast && !value && attachments.length === 0) || loading) return;
     const fileText = attachments.map((file) => "\n\n--- ATTACHED FILE: " + file.name + " ---\n" + file.content + "\n--- END FILE ---").join("");
     const display = attachments.length ? value + "\n\nAttached: " + attachments.map((file) => file.name).join(", ") : value;
     shouldAutoScrollRef.current = true;
-    const next: Message[] = [...messages, { role: "user", content: value + fileText, displayContent: display }];
+    const next: Message[] = retryLast
+      ? messages
+      : [...messages, { role: "user", content: value + fileText, displayContent: display }];
     setMessages(next);
     setInput("");
     setAttachments([]);
@@ -356,7 +354,7 @@ export default function Home() {
                   <span className="activity-step-icon">{stepIndex < activityIndex ? "✓" : stepIndex === activityIndex ? <i /> : "·"}</span><span>{step}</span>{stepIndex === activityIndex && <small>In progress</small>}
                 </li>)}</ol>
               </div>}
-              {error && <div className="error-box"><span>!</span>{error}<button onClick={() => void sendMessage(messages[messages.length - 1]?.content || "")}>Retry</button></div>}
+              {error && <div className="error-box"><span>!</span>{error}<button onClick={() => void sendMessage(undefined, true)}>Retry</button></div>}
               <div ref={endRef} />
             </section>
           )}

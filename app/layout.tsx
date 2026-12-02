@@ -9,11 +9,11 @@ const siteUrl = "https://omnix-gpt.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "OMNIX GPT – Official AI Assistant",
+    default: "OMNIX GPT – Your Advanced AI Assistant",
     template: "%s | OMNIX GPT"
   },
   description:
-    "OMNIX GPT is Ivan James Espino’s AI assistant for coding, Roblox and Luau scripting, debugging, research, writing, and everyday questions. Try the AI workspace online.",
+    "OMNIX GPT is an advanced AI assistant for coding, Roblox scripting, research, creative work, debugging, and everyday questions.",
   applicationName: "OMNIX GPT",
   keywords: [
     "OMNIX GPT",
@@ -43,9 +43,9 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: "OMNIX GPT",
-    title: "OMNIX GPT – Official AI Assistant",
+    title: "OMNIX GPT – Your Advanced AI Assistant",
     description:
-      "Visit the official OMNIX GPT AI assistant by Ivan James Espino for coding help, Roblox and Luau scripting, debugging, research, writing, and everyday questions.",
+      "Meet OMNIX GPT, an advanced AI assistant for coding, Roblox and Luau scripting, research, creative projects, debugging, and writing.",
     images: [
       {
         url: "/omnix-core.svg",
@@ -56,9 +56,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "OMNIX GPT – Official AI Assistant",
+    title: "OMNIX GPT – Your Advanced AI Assistant",
     description:
-      "The official OMNIX GPT AI assistant for coding, Roblox scripting, research, writing, and everyday questions.",
+      "OMNIX GPT is your advanced AI assistant for coding, Roblox scripting, research, creative work, and everyday questions.",
     images: ["/omnix-core.svg"]
   },
   robots: {
@@ -102,7 +102,7 @@ const structuredData = {
       applicationCategory: "ProductivityApplication",
       operatingSystem: "Web",
       url: siteUrl,
-      description: "OMNIX GPT is an AI assistant for coding, Roblox and Luau scripting, debugging, research, writing, and everyday questions.",
+      description: "OMNIX GPT is an advanced AI assistant for coding, Roblox and Luau scripting, research, creative work, debugging, and writing.",
       featureList: [
         "AI chat assistant",
         "Coding help and code explanations",

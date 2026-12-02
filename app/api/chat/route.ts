@@ -32,6 +32,9 @@ export async function POST(request: NextRequest) {
   let body: { messages?: ChatMessage[]; mode?: string; plugin?: string };
   try { body = await request.json(); }
   catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Request body must be a JSON object." }, { status: 400 });
+  }
 
   const messages = body.messages;
   const mode = body.mode && modeInstructions[body.mode] ? body.mode : "General";

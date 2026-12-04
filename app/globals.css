@@ -551,3 +551,6 @@ button:disabled{
   .code-artifact-actions button{width:36px;height:40px}
   .code-artifact-actions button svg{width:30px;height:30px}
 }
+
+/* Custom Code Assistant profile image */
+.plugin-card-icon img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}

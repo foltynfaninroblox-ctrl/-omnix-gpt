@@ -300,7 +300,7 @@ export default function Home() {
                   {id:"stickman",icon:"◉",name:"Stickman Director",desc:"Create stickman stories, storyboards and video prompts."},
                   {id:"robloxstory",icon:"🎬",name:"Roblox Story Director",desc:"Write cinematic Roblox stories and scene plans."}
                 ].map((plugin) => <button type="button" key={plugin.id} className={"plugin-card " + (activePlugin === plugin.id ? "selected" : "")} onClick={() => { setActivePlugin(plugin.id); setPluginsOpen(false); }}>
-                  <span className="plugin-card-icon">{plugin.icon}</span><span className="plugin-card-copy"><strong>{plugin.name}</strong><small>{plugin.desc}</small></span><span className="plugin-install">{activePlugin === plugin.id ? "Active ✓" : "Use"}</span>
+                  <span className="plugin-card-icon">{plugin.id === "code" ? <img src="/code-code-avatar.webp" alt="Code Assistant" /> : plugin.icon}</span><span className="plugin-card-copy"><strong>{plugin.name}</strong><small>{plugin.desc}</small></span><span className="plugin-install">{activePlugin === plugin.id ? "Active ✓" : "Use"}</span>
                 </button>)}
               </div>
               <p className="plugin-disclaimer">Built-in OMNIX plugins. External app connections and live web search are not enabled yet. Stickman Director creates production-ready plans and prompts; video rendering requires a connected video tool.</p>
@@ -332,12 +332,12 @@ export default function Home() {
           ) : (
             <section className="conversation" aria-live="polite">
               <div className="conversation-heading">
-                <span className="mini-mark"><img src="/omnix-core.svg" alt="OMNIX AI" className="omnix-avatar-image" /></span>
+                <span className="mini-mark"><img src={activePlugin === "code" ? "/code-code-avatar.webp" : "/omnix-core.svg"} alt={activePlugin === "code" ? "Code Assistant" : "OMNIX AI"} className="omnix-avatar-image" /></span>
                 <div><strong>OMNIX GPT</strong><small>{mode} mode</small></div>
               </div>
               {messages.map((message, index) => (
                 <article className={"message " + message.role} key={index}>
-                  {message.role === "assistant" && <div className="message-avatar"><img src="/omnix-core.svg" alt="OMNIX AI" className="omnix-avatar-image" /></div>}
+                  {message.role === "assistant" && <div className="message-avatar"><img src={activePlugin === "code" ? "/code-code-avatar.webp" : "/omnix-core.svg"} alt={activePlugin === "code" ? "Code Assistant" : "OMNIX AI"} className="omnix-avatar-image" /></div>}
                   <div className="message-body">
                     <div className="message-label">{message.role === "user" ? "YOU" : "OMNIX"}</div>
                     {message.role === "assistant" && message.activitySteps && <details className="activity-log">
